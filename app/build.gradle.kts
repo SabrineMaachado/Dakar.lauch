@@ -24,8 +24,8 @@ android {
         // instalação, o que permite pedir à central para trocar o launcher padrão
         // (e voltar ao original). Também concede a localização sem pergunta.
         targetSdk = 22
-        versionCode = 2
-        versionName = "0.1.0-etapa1"
+        versionCode = 3
+        versionName = "0.1.1-etapa1"
     }
 
     signingConfigs {

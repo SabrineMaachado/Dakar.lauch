@@ -12,7 +12,7 @@ data class Dia(val nome: String, val icone: String, val max: Int)
 
 /**
  * Dados que os widgets mostram. Na etapa 1 são exemplos fixos; na etapa 2 cada parte passa a
- * vir de uma fonte real (sessão de mídia, AudioManager, Open-Meteo e GPS) sem mudar os widgets.
+ * vir de uma fonte real (sessão de mídia, Open-Meteo e GPS) sem mudar os widgets.
  */
 class Dados {
     // Música (exemplo)
@@ -23,14 +23,11 @@ class Dados {
     )
     var faixa by mutableIntStateOf(0)
     var tocando by mutableStateOf(true)
-    var volume by mutableIntStateOf(60)
     val musica get() = musicas[faixa]
 
     fun anterior() { faixa = (faixa + musicas.size - 1) % musicas.size }
     fun proxima() { faixa = (faixa + 1) % musicas.size }
     fun tocarPausar() { tocando = !tocando }
-    fun volumeMais() { volume = minOf(100, volume + 10) }
-    fun volumeMenos() { volume = maxOf(0, volume - 10) }
 
     // Clima (exemplo)
     var temperatura by mutableStateOf<Int?>(27)

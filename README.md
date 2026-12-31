@@ -4,7 +4,7 @@ Tela inicial minimalista para a central Android NWD K4811 (1280×720).
 
 **Etapa atual: 1, visual e modo de edição.** A tela completa já existe, com dados de
 exemplo: a música, o clima, a velocidade e o mapa ainda são de mentira. Os dados reais
-entram na etapa 2 (música, volume, clima, velocidade) e na etapa 3 (mapa).
+entram na etapa 2 (música, clima, velocidade) e na etapa 3 (mapa).
 
 A etapa 0 (teste de viabilidade) confirmou: a central aceita este launcher, o botão
 Início abre o Dakar e ele abre sozinho ao ligar o carro. Detalhes em
@@ -22,9 +22,10 @@ e continua como tela inicial. Se o Windows salvar como `.apk.zip`, apague o `.zi
 
 **Tela inicial**
 
-- Hora e clima no alto à esquerda, Spotify embaixo, mapa à direita de borda a borda,
+- Hora e clima no alto à esquerda (centralizados), Spotify um pouco abaixo, mapa à direita de borda a borda,
   dissolvendo no fundo do lado dos widgets e embaixo, atrás da dock.
-- Os botões do Spotify trocam a música de exemplo, pausam e mudam o volume de exemplo.
+- Os botões do Spotify trocam a música de exemplo e pausam. Não há barra de volume: a
+  central já tem botões de volume próprios.
 - **Maps** e **Waze** no mapa escolhem o navegador e abrem o app.
 - Dock: navegação (abre o navegador escolhido), Spotify, telefone, todos os aplicativos,
   editar e ajustes.
@@ -40,7 +41,7 @@ e continua como tela inicial. Se o Windows salvar como `.apk.zip`, apague o `.zi
   e conclui.
 - Se um widget invadir outro, o vizinho encolhe ou muda de lugar, nunca abaixo do
   tamanho mínimo. Se não couber, volta como estava e avisa.
-- O conteúdo se adapta: o Spotify pequeno esconde o volume; a hora estreita esconde o dia.
+- O conteúdo se adapta: o Spotify pequeno fica mais compacto; a hora estreita esconde o dia.
 - **Desligue e ligue o carro:** o layout tem de continuar igual.
 
 **Ajustes** (engrenagem na dock)
@@ -70,7 +71,7 @@ O app não usa a internet nesta etapa (não tem nem a permissão).
 
 ## Ainda não está nesta etapa
 
-- Dados reais: Spotify, volume da central, clima, velocidade (etapa 2). Enquanto não há
+- Dados reais: Spotify, clima, velocidade (etapa 2). Enquanto não há
   velocidade do GPS, a trava de edição acima de 5 km/h fica livre.
 - Mapa de verdade (etapa 3). A central não usa a chave pública de teste do Android, então
   o plano é o mapa próprio (MapLibre + OpenFreeMap).

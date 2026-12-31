@@ -161,8 +161,13 @@ private fun Hora(c: Contexto) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val estreito = maxWidth <= 340.dp
         val baixo = maxHeight < 170.dp
-        Column(Modifier.fillMaxSize().padding(horizontal = 28.dp), verticalArrangement = Arrangement.Center) {
-            T(hora, if (estreito) 86 else if (baixo) 100 else 112, p.ink, leve = true, espaco = -5f, modifier = Modifier.offset(x = (-6).dp))
+        // Centralizada no espaço do widget (pedido no teste da etapa 1).
+        Column(
+            Modifier.fillMaxSize().padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            T(hora, if (estreito) 86 else if (baixo) 100 else 112, p.ink, leve = true, espaco = -5f)
             Row(Modifier.padding(top = 8.dp)) {
                 c.dados.temperatura?.let { T("$it°", 26, p.ink, modifier = Modifier.padding(end = 16.dp)) }
                 if (!estreito) T(dia, 26, p.sub)
@@ -189,14 +194,11 @@ private fun Spotify(c: Contexto) {
     val p = LocalPaleta.current
     val d = c.dados
     val m = d.musica
+    // Sem barra de volume: a central já tem botões de volume próprios.
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val compacto = maxHeight <= 200.dp
-        val comVolume = maxHeight > 300.dp
         val largura = maxWidth - 16.dp
-        Column(
-            Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = if (compacto) 8.dp else 18.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
-        ) {
+        val capa: @Composable () -> Unit = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Capa(m.corFundo, m.corSol, if (compacto) 64.dp else 92.dp)
                 Column(Modifier.padding(start = 22.dp)) {
@@ -204,6 +206,8 @@ private fun Spotify(c: Contexto) {
                     T(m.artista, if (compacto) 22 else 24, p.sub)
                 }
             }
+        }
+        val controles: @Composable () -> Unit = {
             Row(
                 // Os botões passam 20 dp além da margem de cada lado, como no protótipo.
                 Modifier.requiredWidth(largura),
@@ -217,14 +221,20 @@ private fun Spotify(c: Contexto) {
                 ) { d.tocarPausar() }
                 BotaoIcone("next", "Próxima", p.ink) { d.proxima() }
             }
-            if (comVolume) {
-                Row(Modifier.requiredWidth(largura), verticalAlignment = Alignment.CenterVertically) {
-                    BotaoIcone("minus", "Diminuir volume", p.sub, icon = 28.dp) { d.volumeMenos() }
-                    Box(Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp)).background(p.fill)) {
-                        Box(Modifier.fillMaxHeight().fillMaxWidth(d.volume / 100f).background(p.ink))
-                    }
-                    BotaoIcone("plus", "Aumentar volume", p.sub, icon = 28.dp) { d.volumeMais() }
-                }
+        }
+        if (compacto) {
+            Column(
+                Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) { capa(); controles() }
+        } else {
+            // Um pouco abaixo do topo: deixa um respiro entre a hora e o Spotify.
+            Column(Modifier.fillMaxSize().padding(horizontal = 28.dp)) {
+                Spacer(Modifier.weight(1f))
+                capa()
+                Spacer(Modifier.height(28.dp))
+                controles()
+                Spacer(Modifier.weight(2f))
             }
         }
     }
