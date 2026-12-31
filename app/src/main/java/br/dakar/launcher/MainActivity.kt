@@ -2,6 +2,8 @@ package br.dakar.launcher
 
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -16,6 +18,7 @@ import br.dakar.launcher.home.Home
 import br.dakar.launcher.home.Painel
 import br.dakar.launcher.home.Tela
 import br.dakar.launcher.sistema.Aberturas
+import br.dakar.launcher.sistema.Dividir
 import br.dakar.launcher.sistema.Launchers
 import br.dakar.launcher.ui.LocalPaleta
 import br.dakar.launcher.ui.paleta
@@ -25,13 +28,15 @@ import br.dakar.launcher.widgets.Acoes
 class MainActivity : ComponentActivity() {
 
     private lateinit var tela: Tela
+    private lateinit var abrir: Abrir
+    private val handler = Handler(Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Launchers.rememberOriginal(this)
         Aberturas.log(this, intent)
         tela = Tela(applicationContext)
-        val abrir = Abrir(this, tela)
+        abrir = Abrir(this, tela)
         val acoes = Acoes(
             abrirMaps = abrir::maps,
             abrirWaze = abrir::waze,
@@ -44,7 +49,7 @@ class MainActivity : ComponentActivity() {
             irPara = { lat, lon -> abrir.irPara(lat, lon, tela.navegador) },
             editando = { tela.editando },
         )
-        Notificacoes.aoConectar = { runOnUiThread { tela.dados.midia.atualizar() } }
+        abrir.iniciarLado = { depois -> iniciarLado(depois) }
         setContent {
             val p = remember(tela.escuro, tela.tom) { paleta(tela.escuro, tela.tom) }
             // Clima: confere a cada minuto se já passou meia hora (só com a tela visível).
@@ -57,6 +62,8 @@ class MainActivity : ComponentActivity() {
                     delay(60_000)
                 }
             }
+            // Modo "ao lado" ligado agora nos Ajustes.
+            LaunchedEffect(tela.pedidoDividir) { if (tela.pedidoDividir > 0) talvezDividir() }
             CompositionLocalProvider(LocalPaleta provides p) {
                 // Voltar fecha o painel ou a edição; na tela inicial não faz nada.
                 BackHandler {
@@ -72,8 +79,50 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        Notificacoes.aoConectar = { runOnUiThread { tela.dados.midia.atualizar() } }
         tela.dados.midia.atualizar()
         tela.dados.gps.iniciar()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Dividir.mensagem?.let { tela.avisar(it); Dividir.mensagem = null }
+        talvezDividir()
+    }
+
+    /**
+     * Modo "navegação ao lado": o painel do Dakar ([LadoActivity]) na metade esquerda e o Waze
+     * ou o Maps na direita, no lugar do mapa. Acontece ao ligar a central e a cada toque no Início.
+     */
+    private fun talvezDividir() {
+        if (!tela.dividir || Dividir.pausado || tela.editando || tela.painel != Painel.NENHUM) return
+        if (isInMultiWindowMode) {
+            // Já dividida: o Início trouxe a tela inicial para a direita. Põe o navegador de volta.
+            abrir.intentNavegador()?.let { Launchers.open(this, it) }
+            return
+        }
+        if (Dividir.tentouHaPouco()) {
+            // Pediu há pouco e a tela não dividiu: a central não aceita. Não insiste.
+            Dividir.pausado = true
+            tela.avisar("A central não abriu a tela dividida.")
+            return
+        }
+        val nav = abrir.intentNavegador()
+        if (nav == null || !iniciarLado(nav)) Dividir.pausado = true
+    }
+
+    /** Abre o painel na metade esquerda e, logo depois, [depois] na direita. */
+    private fun iniciarLado(depois: Intent): Boolean {
+        val opcoes = Dividir.opcoes(direita = false) ?: return false
+        Dividir.pausado = false
+        Dividir.tentouAgora()
+        return try {
+            startActivity(Intent(this, LadoActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), opcoes)
+            handler.postDelayed({ Launchers.open(this, depois) }, 700)
+            true
+        } catch (_: Exception) {
+            false
+        }
     }
 
     override fun onStop() {

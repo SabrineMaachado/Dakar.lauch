@@ -366,7 +366,7 @@ private fun BarraEdicao(tela: Tela) {
 // ------------------------------------------------------------------ aviso
 
 @Composable
-private fun Aviso(tela: Tela) {
+fun Aviso(tela: Tela) {
     var visivel by remember { mutableStateOf(false) }
     LaunchedEffect(tela.avisoN) {
         if (tela.avisoN == 0) return@LaunchedEffect

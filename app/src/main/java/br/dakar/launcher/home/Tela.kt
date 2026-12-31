@@ -111,9 +111,18 @@ class Tela(private val ctx: Context) {
         prefs.edit().putInt(Prefs.TOM, t.ordinal).commit()
     }
 
+    /** Aumenta quando o modo "ao lado" é ligado nos Ajustes: a tela inicial começa a divisão. */
+    var pedidoDividir by mutableIntStateOf(0)
+        private set
+
     fun mudarDividir(v: Boolean) {
         dividir = v
         prefs.edit().putBoolean(Prefs.DIVIDIR, v).commit()
+        if (v) {
+            br.dakar.launcher.sistema.Dividir.pausado = false
+            painel = Painel.NENHUM
+            pedidoDividir++
+        }
     }
 
     fun mudarNavegador(n: String) {

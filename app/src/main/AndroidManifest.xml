@@ -46,6 +46,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Painel do modo "navegação ao lado" (hora, clima e música à esquerda do Waze/Maps).
+             Tarefa própria: na tela dividida ele ocupa um lado sem ser a tela inicial. -->
+        <activity
+            android:name=".LadoActivity"
+            android:configChanges="fontScale|keyboard|keyboardHidden|locale|mcc|mnc|navigation|orientation|screenLayout|screenSize|smallestScreenSize|uiMode|density"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:resizeableActivity="true"
+            android:taskAffinity="br.dakar.launcher.lado"
+            android:windowSoftInputMode="adjustNothing" />
         <!-- Informações da central (a tela do teste da etapa 0), aberta pelos Ajustes. -->
         <activity
             android:name=".diagnostico.DiagnosticoActivity"

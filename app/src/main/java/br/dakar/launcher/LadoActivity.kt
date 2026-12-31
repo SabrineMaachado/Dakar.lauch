@@ -1,0 +1,148 @@
+package br.dakar.launcher
+
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import br.dakar.launcher.dados.Notificacoes
+import br.dakar.launcher.grade.Pos
+import br.dakar.launcher.home.Abrir
+import br.dakar.launcher.home.Aviso
+import br.dakar.launcher.home.Painel
+import br.dakar.launcher.home.PainelApps
+import br.dakar.launcher.home.Tela
+import br.dakar.launcher.sistema.Dividir
+import br.dakar.launcher.ui.LocalPaleta
+import br.dakar.launcher.ui.paleta
+import br.dakar.launcher.widgets.Acoes
+import br.dakar.launcher.widgets.BotaoIcone
+import br.dakar.launcher.widgets.Bordas
+import br.dakar.launcher.widgets.Contexto
+import br.dakar.launcher.widgets.Widgets
+import kotlinx.coroutines.delay
+
+/**
+ * Painel do modo "navegação ao lado": fica à esquerda com a hora, o clima e a música, enquanto o
+ * Waze ou o Maps ocupa a direita (no lugar do mapa). É uma tela comum, não a tela inicial: assim o
+ * Android não encolhe o navegador (ver [Dividir]). O botão Início do carro volta para cá.
+ */
+class LadoActivity : ComponentActivity() {
+
+    private lateinit var tela: Tela
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        tela = Tela(applicationContext)
+        tela.painel = Painel.NENHUM
+        val abrir = Abrir(this, tela)
+        val acoes = Acoes(
+            abrirMaps = abrir::maps,
+            abrirWaze = abrir::waze,
+            casa = { abrir.favoritoWaze("home", "casa") },
+            trabalho = { abrir.favoritoWaze("work", "o trabalho") },
+            navegador = { tela.navegador },
+            escolherNavegador = { tela.mudarNavegador(it); abrir.navegador(it) },
+            abrirSpotify = abrir::spotify,
+            liberarMusica = { telaInicial() },
+            irPara = { lat, lon -> abrir.irPara(lat, lon, tela.navegador) },
+            editando = { false },
+        )
+        setContent {
+            val p = remember(tela.escuro, tela.tom) { paleta(tela.escuro, tela.tom) }
+            LaunchedEffect(Unit) {
+                while (true) {
+                    val pos = tela.dados.gps.posicao()
+                    if (pos != null && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                        tela.dados.clima.talvezAtualizar(pos.first, pos.second)
+                    }
+                    delay(60_000)
+                }
+            }
+            CompositionLocalProvider(LocalPaleta provides p) {
+                // Voltar não sai daqui: atrás está a tela inicial, que traria o painel de volta.
+                BackHandler { if (tela.painel != Painel.NENHUM) tela.painel = Painel.NENHUM }
+                Conteudo(acoes, abrir)
+                if (tela.painel == Painel.APPS) PainelApps(tela, abrir)
+                Aviso(tela)
+            }
+        }
+    }
+
+    @Composable
+    private fun Conteudo(acoes: Acoes, abrir: Abrir) {
+        val p = LocalPaleta.current
+        val bordas = Bordas(esq = true, topo = true, dir = false, baixo = true)
+        val hora = remember { Widgets.todos.first { it.tipo == "hora" } }
+        val musica = remember { Widgets.todos.first { it.tipo == "spotify" } }
+        Column(Modifier.fillMaxSize().background(p.bg).padding(start = 24.dp, end = 16.dp, top = 36.dp)) {
+            Box(Modifier.fillMaxWidth().height(170.dp)) {
+                hora.conteudo(Contexto(Pos("hora", "hora", 0, 0, 4, 2), tela.dados, acoes, bordas))
+            }
+            Box(Modifier.fillMaxWidth().weight(1f)) {
+                musica.conteudo(Contexto(Pos("spotify", "spotify", 0, 2, 4, 4), tela.dados, acoes, bordas))
+            }
+            Row(
+                Modifier.fillMaxWidth().height(96.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                BotaoIcone("home", "Tela inicial", p.sub, icon = 36.dp) { telaInicial() }
+                BotaoIcone("phone", "Telefone", p.sub, icon = 36.dp) { abrir.telefone() }
+                BotaoIcone("grid", "Todos os aplicativos", p.sub, icon = 36.dp) { tela.painel = Painel.APPS }
+            }
+        }
+    }
+
+    /** Sai da tela dividida e mostra a tela inicial completa (até o próximo início do app). */
+    private fun telaInicial() {
+        Dividir.pausado = true
+        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(packageName)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            startActivity(home, Dividir.telaCheia())
+        } catch (_: Exception) {
+            startActivity(home)
+        }
+        finish()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        Notificacoes.aoConectar = { runOnUiThread { tela.dados.midia.atualizar() } }
+        tela.dados.midia.atualizar()
+        tela.dados.gps.iniciar()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // A central não dividiu a tela (abriu este painel em tela cheia): desiste e volta à tela inicial.
+        if (!isInMultiWindowMode) {
+            Dividir.mensagem = "A central não abriu a tela dividida."
+            telaInicial()
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        tela.dados.gps.parar()
+        tela.dados.midia.parar()
+    }
+}

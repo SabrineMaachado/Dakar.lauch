@@ -1,13 +1,21 @@
 package br.dakar.launcher.home
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import br.dakar.launcher.sistema.Dividir
 import br.dakar.launcher.sistema.Launchers
 
 /** Abre apps e rotas. Se o app não estiver instalado, avisa em vez de travar. */
 class Abrir(private val c: Context, private val tela: Tela) {
+
+    /**
+     * Começa o modo "ao lado": painel do Dakar à esquerda e este app à direita. Definido pela
+     * tela inicial; devolve falso se a central recusar.
+     */
+    var iniciarLado: ((Intent) -> Boolean)? = null
+
+    private val emDivisao get() = (c as? Activity)?.isInMultiWindowMode == true
 
     private fun pacote(pkg: String, nome: String) {
         val i = c.packageManager.getLaunchIntentForPackage(pkg)
@@ -23,28 +31,28 @@ class Abrir(private val c: Context, private val tela: Tela) {
     }
 
     /**
-     * Abre um app de navegação. Com "tela dividida" ligada nos Ajustes, pede ao Android para
-     * abri-lo ao lado da tela inicial; se a central não aceitar, abre em tela cheia.
+     * Abre um app de navegação. Com "ao lado" ligado nos Ajustes, divide a tela: painel do
+     * Dakar à esquerda e o navegador à direita. Se a central não aceitar, abre em tela cheia.
      */
     private fun lancar(i: Intent): Boolean {
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        if (tela.dividir) {
-            val opcoes = Dividir.opcoes()
-            if (opcoes != null) {
-                try {
-                    c.startActivity(i, opcoes)
-                    return true
-                } catch (_: Exception) {
-                    tela.avisar("A central não deixou dividir a tela.")
-                }
-            } else {
-                tela.avisar("A central não deixou dividir a tela.")
-            }
+        if (tela.dividir && !emDivisao) {
+            val ini = iniciarLado
+            if (ini != null && ini(i)) return true
         }
+        // Já dividida: abre do lado direito, no lugar do navegador.
         return Launchers.open(c, i)
     }
     fun spotify() = pacote(SPOTIFY, "Spotify")
     fun navegador(qual: String) = if (qual == "waze") waze() else maps()
+
+    /** Intent do navegador escolhido, ou null (com aviso) se não estiver instalado. */
+    fun intentNavegador(): Intent? {
+        val (pkg, nome) = if (tela.navegador == "waze") WAZE to "Waze" else MAPS to "Google Maps"
+        val i = c.packageManager.getLaunchIntentForPackage(pkg)
+        if (i == null) tela.avisar("$nome não está instalado.")
+        return i?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
 
     fun telefone() {
         for (pkg in listOf("com.nwd.android.phone", "com.android.dialer", "com.google.android.dialer")) {

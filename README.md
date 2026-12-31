@@ -4,7 +4,8 @@ Tela inicial minimalista para a central Android NWD K4811 (1280×720).
 
 **Etapa atual: 3, o mapa.** O mapa agora é de verdade: mostra as ruas em volta, segue o
 carro e gira para a frente ficar para cima. Tocar num ponto oferece ir até lá com o Waze
-ou o Maps. A música, o clima, a previsão e a velocidade vieram na etapa 2.
+ou o Maps. Com a opção **Ao lado**, o Waze ou o Maps abre sozinho na metade direita ao ligar a central.
+A música, o clima, a previsão e a velocidade vieram na etapa 2.
 
 A etapa 0 (teste de viabilidade) confirmou: a central aceita este launcher, o botão
 Início abre o Dakar e ele abre sozinho ao ligar o carro. Detalhes em
@@ -15,7 +16,7 @@ a música (testada no carro).
 
 ### Instalar
 
-Copie **`dakar-etapa3.apk`** para a raiz do pendrive e abra pelo gerenciador de arquivos
+Copie **`dakar-etapa3-v2.apk`** para a raiz do pendrive e abra pelo gerenciador de arquivos
 da central. Ele instala **por cima** (mesmo app, mesma chave), mantém o layout, as
 permissões e continua como tela inicial. Se o Windows salvar como `.apk.zip`, apague o
 `.zip` do nome. O arquivo é maior que o anterior (cerca de 15 MB) por causa do mapa.
@@ -34,11 +35,17 @@ permissões e continua como tela inicial. Se o Windows salvar como `.apk.zip`, a
   estiver escolhido em cima, à direita). Ele abre a navegação até ali. O **X** descarta.
 - **Maps / Waze** (em cima, à direita): escolhem o navegador usado por Ir, Casa e
   Trabalho. Para abrir o app em si, use o ícone de mapa da dock.
-- **Navegação ao lado (experimental):** em **Ajustes > Navegação**, a opção **Ao lado**
-  pede ao Android para abrir o Waze/Maps dividindo a tela com o Dakar. No emulador, o
-  Android 10 padrão deixa o app numa faixa estreita; a central pode se comportar de outro
-  jeito. Se ficar ruim ou aparecer "A central não deixou dividir a tela", volte para
-  **Tela cheia**.
+- **Navegação ao lado:** em **Ajustes > Navegação**, toque em **Ao lado**. A tela se divide
+  na hora: o painel do Dakar (hora, clima, música e três botões) à esquerda e o Waze ou o
+  Maps (o que estiver escolhido) à direita, no lugar do mapa. A partir daí, **toda vez que a
+  central ligar** e a cada toque no botão Início, ele monta isso sozinho.
+  - No painel: a **casinha** volta para a tela inicial completa (com o mapa e os Ajustes);
+    o telefone; e todos os aplicativos. Um app aberto pelo painel aparece do lado direito.
+  - Na tela inicial completa, o ícone de mapa da dock divide a tela de novo.
+  - Se a central não aceitar dividir, aparece "A central não abriu a tela dividida" e o
+    Dakar volta ao normal. Para desligar de vez: **Ajustes > Navegação > Tela cheia**.
+  - No emulador a divisão fica meio a meio. Se na central der para arrastar a barra do
+    meio, ajuste o tamanho como preferir.
 - **Da etapa 2, ainda a confirmar:** a temperatura e a previsão (precisam de internet e de
   o GPS ter achado a posição uma vez), a velocidade (mostra "–" sem sinal) e a trava da
   edição acima de 5 km/h.
@@ -48,7 +55,8 @@ permissões e continua como tela inicial. Se o Windows salvar como `.apk.zip`, a
 - O mapa apareceu? Acompanhou o carro e girou na direção certa?
 - Os nomes das ruas dão para ler de relance? (Posso aumentar ou diminuir.)
 - Ir com Waze / Maps abriu a rota até o ponto tocado?
-- A opção **Ao lado** dividiu a tela? Como ficou?
+- Com **Ao lado** ligado: ao ligar o carro, o Waze abriu sozinho à direita e o painel à
+  esquerda? A barra do meio deixa mudar o tamanho? O Início traz tudo de volta?
 - O clima e a velocidade apareceram andando? A velocidade bateu com o painel?
 
 ### Voltar ao launcher original
@@ -76,7 +84,8 @@ próxima curva do Waze). Não usa a API web do Spotify.
 Mostrar a tela de outro app dentro do Dakar exige permissões de sistema que só apps
 assinados com a chave da fabricante recebem, e a central não usa a chave pública de teste
 do Android. Por isso foi usado o plano B: mapa próprio (MapLibre + OpenFreeMap), e o Waze
-ou o Maps abrem em tela cheia (ou ao lado, se a central deixar). Nada da proteção do
+ou o Maps abrem em tela cheia ou ocupando a metade direita da tela, com o painel do Dakar ao
+lado (opção **Ao lado**, usa a tela dividida do próprio Android). Nada da proteção do
 sistema foi alterado.
 
 ## Ainda não está nesta etapa
