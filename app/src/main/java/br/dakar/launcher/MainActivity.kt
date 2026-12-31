@@ -118,7 +118,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(if (wide) dp(32) else 0, 0, 0, 0)
         }
-        status = text("", 22f, ink).apply { setPadding(0, 0, 0, dp(16)) }
+        status = text(prefs.getString("status", "")!!, 22f, ink).apply { setPadding(0, 0, 0, dp(16)) }
         actions.addView(text("Ações", 28f, ink, light = true).apply { setPadding(0, 0, 0, dp(12)) })
         actions.addView(status)
         actions.addView(button("Usar este como tela inicial", primary = true) { makeDefault() })
@@ -160,6 +160,7 @@ class MainActivity : Activity() {
 
     private fun say(msg: String) {
         status.text = msg
+        prefs.edit().putString("status", msg).apply()
     }
 
     // ---------------------------------------------------------------- aberturas (abre sozinho ao ligar?)

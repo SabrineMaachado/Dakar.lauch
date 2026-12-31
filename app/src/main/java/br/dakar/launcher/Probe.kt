@@ -100,7 +100,12 @@ class Probe(private val ctx: Context) {
     fun homeApps(): List<Pair<String, String>> {
         val i = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
         return pm.queryIntentActivities(i, 0)
-            .map { it.loadLabel(pm).toString() to it.activityInfo.packageName }
+            // Prioridade negativa = tela provisória do sistema (ex.: FallbackHome, mostrada na partida).
+            .filter { it.priority >= 0 }
+            .map { r ->
+                val pkg = r.activityInfo.packageName
+                r.loadLabel(pm).toString().ifBlank { label(pkg) } to pkg
+            }
             .distinctBy { it.second }
             .sortedBy { it.first.lowercase(Locale.ROOT) }
     }
@@ -175,7 +180,7 @@ class Probe(private val ctx: Context) {
         listOf(
             "Chave do sistema" to if (aosp) "chave pública de teste do AOSP" else "chave própria do fabricante",
             "Impressão da chave (SHA-256)" to sha,
-            "Dono da chave" to cert.subjectX500Principal.name,
+            "Dono da chave" to cert.subjectDN.toString(),
         )
     } catch (e: Throwable) {
         listOf("Chave do sistema" to "não foi possível ler (${e.javaClass.simpleName})")
