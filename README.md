@@ -2,82 +2,88 @@
 
 Tela inicial minimalista para a central Android NWD K4811 (1280×720).
 
-**Etapa atual: 1, visual e modo de edição.** A tela completa já existe, com dados de
-exemplo: a música, o clima, a velocidade e o mapa ainda são de mentira. Os dados reais
-entram na etapa 2 (música, clima, velocidade) e na etapa 3 (mapa).
+**Etapa atual: 2, dados reais.** A música (Spotify), o clima, a previsão e a velocidade
+agora são de verdade. O mapa ainda é um desenho de exemplo; o de verdade entra na etapa 3.
 
 A etapa 0 (teste de viabilidade) confirmou: a central aceita este launcher, o botão
 Início abre o Dakar e ele abre sozinho ao ligar o carro. Detalhes em
-[docs/central.md](docs/central.md).
+[docs/central.md](docs/central.md). A etapa 1 fez a tela e o modo de edição, aprovados
+no carro.
 
-## Etapa 1: como testar no carro
+## Etapa 2: como testar no carro
 
 ### Instalar
 
-Copie **`dakar-etapa1.apk`** para a raiz do pendrive e abra pelo gerenciador de arquivos
-da central, como na etapa 0. Ele instala **por cima** do teste (mesmo app, mesma chave)
-e continua como tela inicial. Se o Windows salvar como `.apk.zip`, apague o `.zip` do nome.
+Copie **`dakar-etapa2.apk`** para a raiz do pendrive e abra pelo gerenciador de arquivos
+da central. Ele instala **por cima** (mesmo app, mesma chave), mantém o layout e continua
+como tela inicial. Se o Windows salvar como `.apk.zip`, apague o `.zip` do nome.
+
+### Na primeira vez
+
+1. O Android mostra **"Escolha o que permitir ao Dakar acessar"**, com a Localização já
+   ligada. Toque em **Continuar**. (É o jeito do Android 10 com apps deste tipo; aparece
+   uma vez.)
+2. Aparece a tela **Permissões** do Dakar. Toque em **Liberar acesso**, ative o **Dakar**
+   na lista, confirme em **Permitir** e volte. A tela passa a dizer "liberado".
+3. Toque em **Concluir**. Ela fica em **Ajustes > Permissões** para quando precisar.
+
+Sem essas permissões o app funciona; só a música, a velocidade e o clima ficam vazios.
 
 ### O que olhar
 
-**Tela inicial**
-
-- Hora e clima no alto à esquerda (centralizados), Spotify um pouco abaixo, mapa à direita de borda a borda,
-  dissolvendo no fundo do lado dos widgets e embaixo, atrás da dock.
-- Os botões do Spotify trocam a música de exemplo e pausam. Não há barra de volume: a
-  central já tem botões de volume próprios.
-- **Maps** e **Waze** no mapa escolhem o navegador e abrem o app.
-- Dock: navegação (abre o navegador escolhido), Spotify, telefone, todos os aplicativos,
-  editar e ajustes.
-
-**Modo de edição** (segure meio segundo em qualquer widget, ou toque no lápis da dock)
-
-- Arraste um widget para mudar de lugar. A prévia mostra onde ele vai cair
-  (vermelha se não couber).
-- Arraste o botão do canto de baixo à direita para mudar o tamanho.
-- O botão vermelho do canto remove o widget.
-- A barra de baixo acrescenta os widgets que não estão na tela (Velocidade, Casa e
-  trabalho, Previsão, Hora e clima, Spotify, Mapa), desfaz, restaura o layout de fábrica
-  e conclui.
-- Se um widget invadir outro, o vizinho encolhe ou muda de lugar, nunca abaixo do
-  tamanho mínimo. Se não couber, volta como estava e avisa.
-- O conteúdo se adapta: o Spotify pequeno fica mais compacto; a hora estreita esconde o dia.
-- **Desligue e ligue o carro:** o layout tem de continuar igual.
-
-**Ajustes** (engrenagem na dock)
-
-- Tema escuro ou claro e tom do fundo (neutro, azul, grafite). O tema automático pelo
-  nascer e pôr do sol entra na etapa 4.
-- **Voltar ao launcher original**, **Informações da central** (a tela da etapa 0) e
-  **Configurações do Android**.
-
-Botão **Voltar** fecha os painéis e o modo de edição. Botão **Início** volta para a tela limpa.
+- **Spotify:** com uma música tocando, aparecem a capa, o nome e o artista de verdade.
+  Anterior, tocar/pausar e próxima controlam o Spotify. Sem nada tocando, aparece
+  **Abrir Spotify**. Se outro app estiver tocando e o Spotify estiver fechado, o widget
+  mostra esse app.
+- **Clima:** a temperatura ao lado da data. Precisa de internet na central (chip ou
+  roteador do celular) e de o GPS ter achado a posição uma vez. Atualiza a cada 30 minutos.
+  Sem internet, continua mostrando o último valor com a hora dele ("27° às 18:30").
+- **Previsão** (widget que se acrescenta no modo de edição): os próximos 4 dias e a hora
+  da atualização.
+- **Velocidade** (também se acrescenta): a velocidade pelo GPS. Mostra "–" sem sinal.
+- **Trava da edição:** com o carro acima de 5 km/h, segurar um widget ou tocar no lápis
+  mostra "Edição bloqueada com o carro em movimento". Parado, edita normalmente.
 
 ### Me conte
 
-- O tamanho das letras e dos botões está bom para usar dirigindo (com o carro parado)?
-- O visual está como você imaginou? Algo sobrando ou faltando?
-- A edição funcionou? Alguma coisa travou ou ficou lenta?
-- O layout continuou depois de desligar o carro?
-
-Uma foto da tela e, se puder, de algum layout que você montou ajuda muito.
+- A música, a capa e os botões funcionaram com o Spotify?
+- O clima apareceu? (Diga se a central estava com internet.)
+- A velocidade bateu com o painel do carro?
+- A trava da edição funcionou andando?
 
 ### Voltar ao launcher original
 
 **Ajustes > Voltar ao launcher original**, ou **Configurações do carro > Padrão > Tema
 padrão**, ou desinstalar o Dakar. Nada disso mexe no firmware nem no MCU.
 
-O app não usa a internet nesta etapa (não tem nem a permissão).
+## Privacidade
+
+- A única coisa que sai da central é a consulta do clima ao Open-Meteo
+  (`api.open-meteo.com`), com a posição arredondada para 2 casas decimais (cerca de 1 km).
+  Sem chave, sem conta, sem identificação. Na etapa 3 entram os pedidos de blocos do mapa.
+- O acesso às notificações serve só para o Android entregar a música tocando. O Dakar não
+  lê nem guarda o conteúdo das notificações. Não usa a API web do Spotify.
+- A velocidade e a posição ficam na central.
 
 ## Ainda não está nesta etapa
 
-- Dados reais: Spotify, clima, velocidade (etapa 2). Enquanto não há
-  velocidade do GPS, a trava de edição acima de 5 km/h fica livre.
-- Mapa de verdade (etapa 3). A central não usa a chave pública de teste do Android, então
-  o plano é o mapa próprio (MapLibre + OpenFreeMap).
-- Widgets de outros apps (AppWidgetHost): a central suporta; entra quando o resto estiver
-  firme, junto com a personalização (etapa 4).
-- Escolha dos atalhos da dock e tema automático (etapa 4).
+- Mapa de verdade e navegação (etapa 3). A central não usa a chave pública de teste do
+  Android, então o plano é o mapa próprio (MapLibre + OpenFreeMap).
+- Widgets de outros apps (AppWidgetHost): a central suporta; entra junto com a
+  personalização (etapa 4).
+- Escolha dos atalhos da dock e tema automático pelo nascer e pôr do sol (etapa 4).
+- Volume: a central tem botões próprios, então não há controle de volume na tela.
+
+## Etapa 1 (tela e edição)
+
+- **Modo de edição:** segure meio segundo em um widget ou toque no lápis da dock. Arraste
+  para mover, arraste o canto de baixo à direita para mudar o tamanho, o botão vermelho
+  remove. A barra de baixo acrescenta widgets, desfaz, restaura o layout e conclui. Se um
+  widget invadir outro, o vizinho encolhe ou muda de lugar, nunca abaixo do mínimo; se
+  não couber, volta e avisa. O layout fica salvo na hora.
+- **Ajustes:** tema escuro ou claro, tom do fundo (neutro, azul, grafite), voltar ao
+  launcher original, informações da central, permissões, configurações do Android.
+- Botão **Voltar** fecha painéis e o modo de edição; **Início** volta à tela limpa.
 
 ## Como a central escolhe a tela inicial
 
@@ -112,7 +118,7 @@ adb shell setprop persist.nwd.launcher.default br.dakar.launcher
 - Estrutura: `home/` (tela, edição, dock, painéis), `widgets/` (cada widget e o registro
   em `Widgets.todos`; para criar um widget novo, escreva o conteúdo e acrescente uma
   linha), `grade/` (grade 12 × 6 e o encaixe, com testes em `app/src/test`), `dados/`
-  (dados de exemplo; a etapa 2 troca por fontes reais), `ui/` (cores, fonte e ícones de
+  (sessão de mídia, clima Open-Meteo e GPS), `ui/` (cores, fonte e ícones de
   linha), `sistema/` (canal NWD, launchers, preferências), `diagnostico/` (tela da etapa 0).
 - Fonte Inter incluída no app (licença SIL OFL, em `licencas/`).
 - Compilar: `./gradlew assembleRelease`; testes: `./gradlew testDebugUnitTest`. Precisa do

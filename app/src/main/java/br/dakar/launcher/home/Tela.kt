@@ -14,21 +14,22 @@ import br.dakar.launcher.widgets.Widgets
 import org.json.JSONArray
 import org.json.JSONObject
 
-enum class Painel { NENHUM, APPS, AJUSTES }
+enum class Painel { NENHUM, APPS, AJUSTES, PERMISSOES }
 
 /** Estado da tela inicial: layout dos widgets, modo de edição, tema e avisos. Salva tudo nas preferências. */
 class Tela(private val ctx: Context) {
     private val prefs = ctx.getSharedPreferences(Prefs.ARQUIVO, Context.MODE_PRIVATE)
 
     val grade = Grade(12, 6) { Widgets.minimo(it) }
-    val dados = Dados()
+    val dados = Dados(ctx)
 
     var layout by mutableStateOf(carregarLayout())
         private set
     private val historico = ArrayList<List<Pos>>()
 
     var editando by mutableStateOf(false)
-    var painel by mutableStateOf(Painel.NENHUM)
+    // Na primeira vez, mostra a tela de permissões.
+    var painel by mutableStateOf(if (prefs.getBoolean(Prefs.PERMISSOES_VISTAS, false)) Painel.NENHUM else Painel.PERMISSOES)
     var escuro by mutableStateOf(prefs.getBoolean(Prefs.TEMA_ESCURO, true))
         private set
     var tom by mutableStateOf(Tom.entries.getOrElse(prefs.getInt(Prefs.TOM, 0)) { Tom.NEUTRO })
@@ -41,8 +42,13 @@ class Tela(private val ctx: Context) {
     var avisoN by mutableIntStateOf(0)
         private set
 
-    /** Edição bloqueada acima de 5 km/h (só quando há velocidade real do GPS). */
-    val bloqueado get() = (dados.velocidadeReal ?: 0) > 5
+    /** Edição bloqueada acima de 5 km/h. Sem sinal do GPS, fica liberada. */
+    val bloqueado get() = (dados.gps.velocidade ?: 0) > 5
+
+    fun permissoesVistas() {
+        prefs.edit().putBoolean(Prefs.PERMISSOES_VISTAS, true).commit()
+        painel = Painel.NENHUM
+    }
 
     fun avisar(t: String) {
         aviso = t

@@ -1,6 +1,7 @@
 package br.dakar.launcher.widgets
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -34,10 +35,12 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -63,6 +66,8 @@ class Acoes(
     val trabalho: () -> Unit,
     val navegador: () -> String,
     val escolherNavegador: (String) -> Unit,
+    val abrirSpotify: () -> Unit,
+    val liberarMusica: () -> Unit,
 )
 
 /** Quais bordas da tela o widget toca. O mapa se estende até elas e se dissolve nas outras. */
@@ -158,6 +163,9 @@ private fun Hora(c: Contexto) {
     val t = agora()
     val hora = remember(t) { SimpleDateFormat("HH:mm", ptBR).format(Date(t)) }
     val dia = remember(t) { SimpleDateFormat("EEEE, d", ptBR).format(Date(t)).replace("-feira", "") }
+    val tempo = c.dados.clima.tempo
+    // Clima antigo (central sem internet): mostra de quando é.
+    val antigo = tempo != null && t - tempo.hora > 45 * 60_000L
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val estreito = maxWidth <= 340.dp
         val baixo = maxHeight < 170.dp
@@ -169,57 +177,77 @@ private fun Hora(c: Contexto) {
         ) {
             T(hora, if (estreito) 86 else if (baixo) 100 else 112, p.ink, leve = true, espaco = -5f)
             Row(Modifier.padding(top = 8.dp)) {
-                c.dados.temperatura?.let { T("$it°", 26, p.ink, modifier = Modifier.padding(end = 16.dp)) }
-                if (!estreito) T(dia, 26, p.sub)
+                if (tempo != null) {
+                    T("${tempo.temperatura}°", 26, p.ink, modifier = Modifier.padding(end = 16.dp))
+                    if (antigo) T("às ${horaCurta(tempo.hora)}", 26, p.sub, modifier = Modifier.padding(end = 16.dp))
+                }
+                if (!estreito && !antigo) T(dia, 26, p.sub)
             }
         }
     }
 }
 
+private fun horaCurta(ms: Long) = SimpleDateFormat("HH:mm", ptBR).format(Date(ms))
+
 // ------------------------------------------------------------------ Spotify
 
+/** Capa do álbum; sem capa, um quadrado neutro com uma nota musical. */
 @Composable
-private fun Capa(fundo: Color, sol: Color, tamanho: Dp) {
-    val monte = remember { PathParser().parsePathString("M0 10V7q3-2 5 0t5-1v4z").toPath() }
-    Canvas(Modifier.size(tamanho).clip(RoundedCornerShape(tamanho * 0.15f))) {
-        val k = size.width / 10f
-        drawRect(fundo)
-        drawCircle(sol, 2.2f * k, Offset(6.5f * k, 4f * k))
-        scale(k, k, pivot = Offset.Zero) { drawPath(monte, Color(0xFF13212A)) }
+private fun Capa(imagem: ImageBitmap?, tamanho: Dp) {
+    val p = LocalPaleta.current
+    val forma = RoundedCornerShape(tamanho * 0.15f)
+    if (imagem != null) {
+        Image(imagem, null, Modifier.size(tamanho).clip(forma), contentScale = ContentScale.Crop)
+    } else {
+        Box(Modifier.size(tamanho).clip(forma).background(p.fill), contentAlignment = Alignment.Center) {
+            Icone("music", p.sub, tamanho * 0.45f)
+        }
     }
 }
 
 @Composable
 private fun Spotify(c: Contexto) {
     val p = LocalPaleta.current
-    val d = c.dados
-    val m = d.musica
+    val m = c.dados.midia
     // Sem barra de volume: a central já tem botões de volume próprios.
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val compacto = maxHeight <= 200.dp
         val largura = maxWidth - 16.dp
+        val (titulo, subtitulo) = when {
+            !m.liberado -> "Spotify" to "Falta liberar o acesso"
+            !m.temSessao -> "Spotify" to "Nada tocando"
+            else -> m.titulo.ifEmpty { "Sem título" } to m.artista
+        }
         val capa: @Composable () -> Unit = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Capa(m.corFundo, m.corSol, if (compacto) 64.dp else 92.dp)
+                Capa(if (m.temSessao) m.capa else null, if (compacto) 64.dp else 92.dp)
                 Column(Modifier.padding(start = 22.dp)) {
-                    T(m.titulo, if (compacto) 25 else 28, p.ink)
-                    T(m.artista, if (compacto) 22 else 24, p.sub)
+                    T(titulo, if (compacto) 25 else 28, p.ink)
+                    if (subtitulo.isNotEmpty()) T(subtitulo, if (compacto) 22 else 24, p.sub)
                 }
             }
         }
         val controles: @Composable () -> Unit = {
-            Row(
-                // Os botões passam 20 dp além da margem de cada lado, como no protótipo.
-                Modifier.requiredWidth(largura),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                BotaoIcone("prev", "Anterior", p.ink) { d.anterior() }
-                BotaoIcone(
-                    if (d.tocando) "pause" else "play", if (d.tocando) "Pausar" else "Tocar", p.ink,
-                    tamanho = if (compacto) 80.dp else 96.dp, icon = if (compacto) 52.dp else 64.dp,
-                ) { d.tocarPausar() }
-                BotaoIcone("next", "Próxima", p.ink) { d.proxima() }
+            if (m.temSessao) {
+                Row(
+                    // Os botões passam 20 dp além da margem de cada lado, como no protótipo.
+                    Modifier.requiredWidth(largura),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    BotaoIcone("prev", "Anterior", p.ink) { m.anterior() }
+                    BotaoIcone(
+                        if (m.tocando) "pause" else "play", if (m.tocando) "Pausar" else "Tocar", p.ink,
+                        tamanho = if (compacto) 80.dp else 96.dp, icon = if (compacto) 52.dp else 64.dp,
+                    ) { m.tocarPausar() }
+                    BotaoIcone("next", "Próxima", p.ink) { m.proxima() }
+                }
+            } else {
+                // Mesma altura dos controles, para o widget não pular quando a música começa.
+                Box(Modifier.height(if (compacto) 80.dp else 96.dp), contentAlignment = Alignment.CenterStart) {
+                    if (m.liberado) Pilula("Abrir Spotify", c.acoes.abrirSpotify)
+                    else Pilula("Liberar acesso", c.acoes.liberarMusica)
+                }
             }
         }
         if (compacto) {
@@ -241,14 +269,26 @@ private fun Spotify(c: Contexto) {
     }
 }
 
+/** Botão em forma de pílula, com 76 dp de altura. */
+@Composable
+private fun Pilula(texto: String, onClick: () -> Unit) {
+    val p = LocalPaleta.current
+    Box(
+        Modifier.height(76.dp).clip(RoundedCornerShape(38.dp)).background(p.fill)
+            .clickable(onClick = onClick).padding(horizontal = 28.dp),
+        contentAlignment = Alignment.Center,
+    ) { T(texto, 24, p.ink) }
+}
+
 // ------------------------------------------------------------------ velocidade
 
 @Composable
 private fun Velocidade(c: Contexto) {
     val p = LocalPaleta.current
+    val v = c.dados.gps.velocidade
     Column(Modifier.fillMaxSize().padding(horizontal = 28.dp), verticalArrangement = Arrangement.Center) {
-        T("${c.dados.velocidadeExemplo}", 92, p.ink, leve = true, espaco = -4f)
-        T("km/h", 24, p.sub, modifier = Modifier.padding(top = 4.dp))
+        T(v?.toString() ?: "–", 92, if (v != null) p.ink else p.sub, leve = true, espaco = -4f)
+        T(if (c.dados.gps.permitido) "km/h" else "sem GPS", 24, p.sub, modifier = Modifier.padding(top = 4.dp))
     }
 }
 
@@ -287,18 +327,25 @@ private fun Destinos(c: Contexto) {
 @Composable
 private fun Previsao(c: Contexto) {
     val p = LocalPaleta.current
-    Row(
-        Modifier.fillMaxSize().padding(horizontal = 28.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        for (d in c.dados.previsao) {
-            Column {
-                T(d.nome, 24, p.sub)
-                Icone(d.icone, p.sub, 36.dp, Modifier.padding(vertical = 8.dp))
-                T("${d.max}°", 28, p.ink)
+    val tempo = c.dados.clima.tempo
+    if (tempo == null || tempo.dias.isEmpty()) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 28.dp), verticalArrangement = Arrangement.Center) {
+            T("Sem previsão ainda", 24, p.ink)
+            T("Precisa de internet e GPS", 20, p.sub, modifier = Modifier.padding(top = 6.dp))
+        }
+        return
+    }
+    Column(Modifier.fillMaxSize().padding(horizontal = 28.dp), verticalArrangement = Arrangement.Center) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            for (d in tempo.dias) {
+                Column {
+                    T(d.nome, 24, p.sub)
+                    Icone(d.icone, p.sub, 36.dp, Modifier.padding(vertical = 8.dp))
+                    T("${d.max}°", 28, p.ink)
+                }
             }
         }
+        T("Atualizado às ${horaCurta(tempo.hora)}", 16, p.sub, modifier = Modifier.padding(top = 8.dp))
     }
 }
 

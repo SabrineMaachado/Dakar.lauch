@@ -285,6 +285,7 @@ fun Home(tela: Tela, acoes: Acoes, abrir: Abrir) {
         when (tela.painel) {
             Painel.APPS -> PainelApps(tela, abrir)
             Painel.AJUSTES -> PainelAjustes(tela, abrir)
+            Painel.PERMISSOES -> PainelPermissoes(tela)
             Painel.NENHUM -> Unit
         }
     }

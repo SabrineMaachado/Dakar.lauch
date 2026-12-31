@@ -9,4 +9,8 @@ object Prefs {
     const val TOM = "tom"
     const val ABERTURAS = "aberturas"
     const val NAVEGADOR = "navegador"
+    const val LAT = "lat_aprox"
+    const val LON = "lon_aprox"
+    const val CLIMA = "clima"
+    const val PERMISSOES_VISTAS = "permissoes_vistas"
 }

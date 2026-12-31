@@ -2,6 +2,7 @@ package br.dakar.launcher.home
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -165,6 +166,7 @@ fun PainelAjustes(tela: Tela, abrir: Abrir) {
                         }
                     }
                     Rotulo("Sistema")
+                    Linha("Permissões") { tela.painel = Painel.PERMISSOES }
                     Linha("Informações da central") {
                         Launchers.open(c, Intent(c, DiagnosticoActivity::class.java))
                     }
@@ -192,4 +194,78 @@ private fun Linha(t: String, onClick: () -> Unit) {
         contentAlignment = Alignment.CenterStart,
     ) { BasicText(t, style = texto(24.ssp, p.ink)) }
     Spacer(Modifier.height(12.dp).width(1.dp))
+}
+
+// ------------------------------------------------------------------ permissões
+
+/**
+ * Explica as duas permissões e abre a configuração certa. O app funciona sem elas;
+ * só a música, a velocidade e o clima ficam vazios.
+ */
+@Composable
+fun PainelPermissoes(tela: Tela) {
+    val p = LocalPaleta.current
+    val c = LocalContext.current
+    val midia = tela.dados.midia
+    val gps = tela.dados.gps
+    Fundo {
+        Column {
+            Cabecalho("Permissões") { tela.permissoesVistas() }
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                BasicText(
+                    "O Dakar funciona sem elas, mas a música, a velocidade e o clima ficam vazios.",
+                    Modifier.padding(top = 8.dp, bottom = 8.dp), style = texto(22.ssp, p.sub),
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(48.dp)) {
+                    Column(Modifier.weight(1f)) {
+                        Rotulo("Acesso às notificações: " + if (midia.liberado) "liberado" else "não liberado")
+                        BasicText(
+                            "Para mostrar e controlar a música do Spotify. O Dakar não lê nem guarda o " +
+                                "conteúdo das notificações.",
+                            style = texto(22.ssp, p.ink),
+                        )
+                        Spacer(Modifier.height(16.dp))
+                        if (!midia.liberado) {
+                            Linha("Liberar acesso") {
+                                val i = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                if (!Launchers.open(c, i)) Launchers.open(c, Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                            }
+                            BasicText(
+                                "Na lista, ative o Dakar e confirme. Se aparecer \"configuração restrita\" " +
+                                    "(Android 13 ou mais novo): Configurações > Apps > Dakar > menu ⋮ > " +
+                                    "Permitir configurações restritas, e tente de novo.",
+                                style = texto(18.ssp, p.sub),
+                            )
+                            BasicText(
+                                "Pelo computador, com ADB:\nadb shell cmd notification allow_listener " +
+                                    "br.dakar.launcher/br.dakar.launcher.dados.Notificacoes",
+                                Modifier.padding(top = 10.dp), style = texto(16.ssp, p.sub),
+                            )
+                        }
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Rotulo("Localização: " + if (gps.permitido) "liberada" else "não liberada")
+                        BasicText(
+                            "Para a velocidade e a previsão do tempo. Só a posição aproximada (cerca de 1 km) " +
+                                "vai para o serviço de clima Open-Meteo. Nada mais sai da central.",
+                            style = texto(22.ssp, p.ink),
+                        )
+                        Spacer(Modifier.height(16.dp))
+                        if (!gps.permitido) {
+                            Linha("Abrir permissões do app") {
+                                Launchers.open(
+                                    c,
+                                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + c.packageName))
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
+                Pilula("Concluir", destaque = true) { tela.permissoesVistas() }
+            }
+        }
+    }
 }
