@@ -41,7 +41,10 @@ Lidos em 31/12/2026 pelo app de teste, na central do carro.
   `persist.nwd.launcher.default` para `br.dakar.launcher` (mensagem "Pronto" na central).
 - O AGAMA Car Launcher funciona como tela inicial nesta central.
 
+- O botão Início abre o Dakar.
+- Na partida (carro desligado por 1 minuto e ligado de novo), o Dakar abre sozinho,
+  de primeira, sem o launcher original aparecer antes.
+
 ## Ainda a confirmar
 
-- Se o Dakar aparece em Configurações do carro > Padrão > Tema padrão.
-- Se o botão Início e a partida abrem o Dakar, e quanto tempo o original aparece antes.
+- Se o Dakar aparece em Configurações do carro > Padrão > Tema padrão (não é necessário).
