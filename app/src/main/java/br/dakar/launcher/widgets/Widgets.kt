@@ -228,13 +228,14 @@ private fun Spotify(c: Contexto) {
                 verticalArrangement = Arrangement.SpaceBetween,
             ) { capa(); controles() }
         } else {
-            // Um pouco abaixo do topo: deixa um respiro entre a hora e o Spotify.
+            // Centralizado entre a linha da temperatura (em cima) e os ícones da dock (embaixo).
+            // No layout padrão da central (1280 × 720) isso dá ~86 dp acima e ~74 dp abaixo: 7 : 6.
             Column(Modifier.fillMaxSize().padding(horizontal = 28.dp)) {
-                Spacer(Modifier.weight(1f))
+                Spacer(Modifier.weight(7f))
                 capa()
                 Spacer(Modifier.height(28.dp))
                 controles()
-                Spacer(Modifier.weight(2f))
+                Spacer(Modifier.weight(6f))
             }
         }
     }
