@@ -1,0 +1,10 @@
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+# Chave de assinatura: nunca no Git (o repositório é público). Faça backup fora daqui.
+*.jks
+*.keystore
+keystore.properties
+saida/
