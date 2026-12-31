@@ -13,4 +13,5 @@ object Prefs {
     const val LON = "lon_aprox"
     const val CLIMA = "clima"
     const val PERMISSOES_VISTAS = "permissoes_vistas"
+    const val DIVIDIR = "dividir_tela"
 }

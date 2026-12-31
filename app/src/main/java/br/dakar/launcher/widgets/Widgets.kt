@@ -68,6 +68,8 @@ class Acoes(
     val escolherNavegador: (String) -> Unit,
     val abrirSpotify: () -> Unit,
     val liberarMusica: () -> Unit,
+    val irPara: (Double, Double) -> Unit,
+    val editando: () -> Boolean,
 )
 
 /** Quais bordas da tela o widget toca. O mapa se estende até elas e se dissolve nas outras. */
@@ -346,77 +348,5 @@ private fun Previsao(c: Contexto) {
             }
         }
         T("Atualizado às ${horaCurta(tempo.hora)}", 16, p.sub, modifier = Modifier.padding(top = 8.dp))
-    }
-}
-
-// ------------------------------------------------------------------ mapa (exemplo)
-
-private object Desenho {
-    private fun p(d: String) = PathParser().parsePathString(d).toPath()
-    val agua = p("M-20 210C160 110 260 300 460 215S720 90 900 160")
-    val ruas2 = p("M150 330v400M290 320v400M-10 420h460M-10 620h900M590 290l60 440M730 250l60 480M450 370h420")
-    val ruas = p("M-20 310C190 220 290 400 480 310S740 190 900 245M430-20v760M-20 520h460")
-    val rota = p("M430 500V382q0-40 60-58c90-28 240-120 410-79")
-    val seta = p("M430 470l24 54-24-12-24 12z")
-}
-
-/**
- * Mapa de exemplo, desenhado. Na etapa 3 este conteúdo é trocado pelo mapa real
- * (ou pelo Maps/Waze, se a central permitir) sem mudar o resto do app.
- */
-@Composable
-private fun Mapa(c: Contexto) {
-    val p = LocalPaleta.current
-    val b = c.bordas
-    val nav = c.acoes.navegador()
-    BoxWithConstraints(Modifier.fillMaxSize().clipToBounds()) {
-        // Mapa estreito: os botões Maps/Waze descem para não encostar na instrução.
-        val estreito = maxWidth < 640.dp
-        val fadeEsq = if (estreito) 96.dp else 150.dp
-        Canvas(Modifier.fillMaxSize()) {
-            // Viewport 860 × 720 cobrindo a área toda (como "slice"), centralizado.
-            val k = maxOf(size.width / 860f, size.height / 720f)
-            translate((size.width - 860f * k) / 2f, (size.height - 720f * k) / 2f) {
-                scale(k, k, pivot = Offset.Zero) {
-                    drawRect(p.terra, Offset(-2000f, -2000f), androidx.compose.ui.geometry.Size(5000f, 5000f))
-                    drawPath(Desenho.agua, p.agua, style = Stroke(64f))
-                    drawPath(Desenho.ruas2, p.via2, style = Stroke(7f))
-                    drawPath(Desenho.ruas, p.via, style = Stroke(12f))
-                    drawPath(Desenho.rota, p.ac, style = Stroke(9f))
-                    drawPath(Desenho.seta, p.ink)
-                }
-            }
-        }
-        // Dissolve no fundo: degradê por cima do mapa em cada lado que não encosta na borda da tela.
-        // Embaixo ele sempre dissolve (atrás da dock, quando chega lá).
-        val transp = p.bg.copy(alpha = 0f)
-        if (!b.esq) Box(Modifier.align(Alignment.CenterStart).fillMaxHeight().width(fadeEsq).background(Brush.horizontalGradient(listOf(p.bg, transp))))
-        if (!b.dir) Box(Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(110.dp).background(Brush.horizontalGradient(listOf(transp, p.bg))))
-        if (!b.topo) Box(Modifier.align(Alignment.TopStart).fillMaxWidth().height(110.dp).background(Brush.verticalGradient(listOf(p.bg, transp))))
-        Box(
-            Modifier.align(Alignment.BottomStart).fillMaxWidth().height(if (b.baixo) 190.dp else 110.dp)
-                .background(Brush.verticalGradient(listOf(transp, p.bg)))
-        )
-        val esq = if (!b.esq) fadeEsq - 40.dp else 28.dp
-        val topo = if (b.topo) 30.dp else 10.dp
-        val dir = if (b.dir) 24.dp else 8.dp
-        val baixo = if (b.baixo) 116.dp else 30.dp
-        Row(Modifier.padding(start = esq, top = topo).height(76.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icone("turn", p.ac, 48.dp)
-            Spacer(Modifier.width(16.dp))
-            T(c.dados.instrucao, 38, p.ink)
-        }
-        val lugarBotoes = if (estreito) Modifier.align(Alignment.BottomEnd).padding(end = dir, bottom = baixo + 20.dp)
-        else Modifier.align(Alignment.TopEnd).padding(end = dir, top = topo)
-        Row(lugarBotoes) {
-            for ((id, nome) in listOf("maps" to "Maps", "waze" to "Waze")) {
-                Box(
-                    Modifier.height(76.dp).clip(RoundedCornerShape(38.dp))
-                        .clickable { c.acoes.escolherNavegador(id) }.padding(horizontal = 20.dp),
-                    contentAlignment = Alignment.Center,
-                ) { T(nome, 24, if (nav == id) p.ink else p.sub) }
-            }
-        }
-        T("Mapa de exemplo", 13, p.sub, modifier = Modifier.align(Alignment.BottomEnd).padding(end = dir + 20.dp, bottom = baixo))
     }
 }

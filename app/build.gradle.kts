@@ -24,8 +24,15 @@ android {
         // instalação, o que permite pedir à central para trocar o launcher padrão
         // (e voltar ao original). Também concede a localização sem pergunta.
         targetSdk = 22
-        versionCode = 4
-        versionName = "0.2.0-etapa2"
+        versionCode = 5
+        versionName = "0.3.0-etapa3"
+
+        // O mapa (MapLibre) tem código nativo por tipo de processador. A central é arm64;
+        // o x86_64 entra só para testar no emulador (./gradlew -Pemulador ...).
+        ndk {
+            abiFilters += "arm64-v8a"
+            if (project.hasProperty("emulador")) abiFilters += "x86_64"
+        }
     }
 
     signingConfigs {
@@ -82,6 +89,8 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.11.0")
     implementation("androidx.core:core-ktx:1.17.0")
 
+    // Mapa: MapLibre Native (BSD-2), com os blocos do OpenFreeMap (dados do OpenStreetMap).
+    implementation("org.maplibre.gl:android-sdk:13.9.0")
     testImplementation("junit:junit:4.13.2")
     // org.json de verdade nos testes (o do Android é só um esqueleto fora do aparelho).
     testImplementation("org.json:json:20240303")

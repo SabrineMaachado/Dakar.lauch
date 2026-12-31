@@ -31,6 +31,15 @@ class Gps(private val ctx: Context) : LocationListener {
     var permitido by mutableStateOf(false)
         private set
 
+    /** Posição exata para o mapa. Fica só na memória: não é salva nem enviada. */
+    var local by mutableStateOf<Location?>(null)
+        private set
+
+    /** Para onde o carro aponta (graus a partir do norte). Guarda o último rumo em movimento. */
+    var rumo by mutableStateOf<Float?>(null)
+        private set
+    private var baseRumo: Location? = null
+
     private var anterior: Location? = null
     private var ultimoSinal = 0L
     private var ligado = false
@@ -50,7 +59,7 @@ class Gps(private val ctx: Context) : LocationListener {
             ligado = true
             handler.postDelayed(conferir, 2000)
             for (p in listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)) {
-                lm.getLastKnownLocation(p)?.let { guardarPosicao(it); return }
+                lm.getLastKnownLocation(p)?.let { if (local == null) local = it; guardarPosicao(it); return }
             }
         } catch (_: Exception) {
             // Sem GPS ou permissão retirada nas configurações: o app segue sem velocidade.
@@ -76,7 +85,24 @@ class Gps(private val ctx: Context) : LocationListener {
         velocidade = kmh.roundToInt().coerceAtLeast(0)
         ultimoSinal = SystemClock.elapsedRealtime()
         anterior = l
+        atualizarRumo(l)
+        local = l
         guardarPosicao(l)
+    }
+
+    private fun atualizarRumo(l: Location) {
+        if (l.hasBearing() && l.hasSpeed() && l.speed > 2f) {
+            rumo = l.bearing
+            baseRumo = l
+            return
+        }
+        // GPS sem rumo: calcula pelo caminho percorrido (só depois de andar uns metros, para não tremer).
+        val b = baseRumo
+        if (b == null) baseRumo = l
+        else if (b.distanceTo(l) > 12f) {
+            rumo = (b.bearingTo(l) + 360f) % 360f
+            baseRumo = l
+        }
     }
 
     // No Android 10 estes métodos não têm implementação padrão: sem eles o app fecharia.

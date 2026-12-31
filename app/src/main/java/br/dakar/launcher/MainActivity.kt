@@ -41,6 +41,8 @@ class MainActivity : ComponentActivity() {
             escolherNavegador = { tela.mudarNavegador(it); abrir.navegador(it) },
             abrirSpotify = abrir::spotify,
             liberarMusica = { tela.painel = Painel.PERMISSOES },
+            irPara = { lat, lon -> abrir.irPara(lat, lon, tela.navegador) },
+            editando = { tela.editando },
         )
         Notificacoes.aoConectar = { runOnUiThread { tela.dados.midia.atualizar() } }
         setContent {

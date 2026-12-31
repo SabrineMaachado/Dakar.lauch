@@ -2,54 +2,54 @@
 
 Tela inicial minimalista para a central Android NWD K4811 (1280×720).
 
-**Etapa atual: 2, dados reais.** A música (Spotify), o clima, a previsão e a velocidade
-agora são de verdade. O mapa ainda é um desenho de exemplo; o de verdade entra na etapa 3.
+**Etapa atual: 3, o mapa.** O mapa agora é de verdade: mostra as ruas em volta, segue o
+carro e gira para a frente ficar para cima. Tocar num ponto oferece ir até lá com o Waze
+ou o Maps. A música, o clima, a previsão e a velocidade vieram na etapa 2.
 
 A etapa 0 (teste de viabilidade) confirmou: a central aceita este launcher, o botão
 Início abre o Dakar e ele abre sozinho ao ligar o carro. Detalhes em
-[docs/central.md](docs/central.md). A etapa 1 fez a tela e o modo de edição, aprovados
-no carro.
+[docs/central.md](docs/central.md). A etapa 1 fez a tela e o modo de edição; a etapa 2,
+a música (testada no carro).
 
-## Etapa 2: como testar no carro
+## Etapa 3: como testar no carro
 
 ### Instalar
 
-Copie **`dakar-etapa2.apk`** para a raiz do pendrive e abra pelo gerenciador de arquivos
-da central. Ele instala **por cima** (mesmo app, mesma chave), mantém o layout e continua
-como tela inicial. Se o Windows salvar como `.apk.zip`, apague o `.zip` do nome.
-
-### Na primeira vez
-
-1. O Android mostra **"Escolha o que permitir ao Dakar acessar"**, com a Localização já
-   ligada. Toque em **Continuar**. (É o jeito do Android 10 com apps deste tipo; aparece
-   uma vez.)
-2. Aparece a tela **Permissões** do Dakar. Toque em **Liberar acesso**, ative o **Dakar**
-   na lista, confirme em **Permitir** e volte. A tela passa a dizer "liberado".
-3. Toque em **Concluir**. Ela fica em **Ajustes > Permissões** para quando precisar.
-
-Sem essas permissões o app funciona; só a música, a velocidade e o clima ficam vazios.
+Copie **`dakar-etapa3.apk`** para a raiz do pendrive e abra pelo gerenciador de arquivos
+da central. Ele instala **por cima** (mesmo app, mesma chave), mantém o layout, as
+permissões e continua como tela inicial. Se o Windows salvar como `.apk.zip`, apague o
+`.zip` do nome. O arquivo é maior que o anterior (cerca de 15 MB) por causa do mapa.
 
 ### O que olhar
 
-- **Spotify:** com uma música tocando, aparecem a capa, o nome e o artista de verdade.
-  Anterior, tocar/pausar e próxima controlam o Spotify. Sem nada tocando, aparece
-  **Abrir Spotify**. Se outro app estiver tocando e o Spotify estiver fechado, o widget
-  mostra esse app.
-- **Clima:** a temperatura ao lado da data. Precisa de internet na central (chip ou
-  roteador do celular) e de o GPS ter achado a posição uma vez. Atualiza a cada 30 minutos.
-  Sem internet, continua mostrando o último valor com a hora dele ("27° às 18:30").
-- **Previsão** (widget que se acrescenta no modo de edição): os próximos 4 dias e a hora
-  da atualização.
-- **Velocidade** (também se acrescenta): a velocidade pelo GPS. Mostra "–" sem sinal.
-- **Trava da edição:** com o carro acima de 5 km/h, segurar um widget ou tocar no lápis
-  mostra "Edição bloqueada com o carro em movimento". Parado, edita normalmente.
+- **Mapa:** com internet na central, aparecem as ruas em volta, nas cores do Dakar, se
+  dissolvendo no fundo. A seta é o carro. Andando, o mapa acompanha e gira para a frente
+  ficar para cima; parado, mantém a última direção.
+- **Sem internet:** aparece "Mapa sem internet" e o fundo liso; ele tenta de novo a cada
+  30 segundos. As ruas que já apareceram uma vez ficam guardadas (até 200 MB) e aparecem
+  mesmo sem internet.
+- **Arrastar o mapa:** ele para de seguir o carro e aparece o botão de **centralizar**
+  (um alvo). Ele volta a seguir sozinho depois de 20 segundos.
+- **Tocar num ponto:** aparece um anel no lugar e o botão **Ir com Waze** (ou Maps, o que
+  estiver escolhido em cima, à direita). Ele abre a navegação até ali. O **X** descarta.
+- **Maps / Waze** (em cima, à direita): escolhem o navegador usado por Ir, Casa e
+  Trabalho. Para abrir o app em si, use o ícone de mapa da dock.
+- **Navegação ao lado (experimental):** em **Ajustes > Navegação**, a opção **Ao lado**
+  pede ao Android para abrir o Waze/Maps dividindo a tela com o Dakar. No emulador, o
+  Android 10 padrão deixa o app numa faixa estreita; a central pode se comportar de outro
+  jeito. Se ficar ruim ou aparecer "A central não deixou dividir a tela", volte para
+  **Tela cheia**.
+- **Da etapa 2, ainda a confirmar:** a temperatura e a previsão (precisam de internet e de
+  o GPS ter achado a posição uma vez), a velocidade (mostra "–" sem sinal) e a trava da
+  edição acima de 5 km/h.
 
 ### Me conte
 
-- A música, a capa e os botões funcionaram com o Spotify?
-- O clima apareceu? (Diga se a central estava com internet.)
-- A velocidade bateu com o painel do carro?
-- A trava da edição funcionou andando?
+- O mapa apareceu? Acompanhou o carro e girou na direção certa?
+- Os nomes das ruas dão para ler de relance? (Posso aumentar ou diminuir.)
+- Ir com Waze / Maps abriu a rota até o ponto tocado?
+- A opção **Ao lado** dividiu a tela? Como ficou?
+- O clima e a velocidade apareceram andando? A velocidade bateu com o painel?
 
 ### Voltar ao launcher original
 
@@ -58,21 +58,39 @@ padrão**, ou desinstalar o Dakar. Nada disso mexe no firmware nem no MCU.
 
 ## Privacidade
 
-- A única coisa que sai da central é a consulta do clima ao Open-Meteo
-  (`api.open-meteo.com`), com a posição arredondada para 2 casas decimais (cerca de 1 km).
-  Sem chave, sem conta, sem identificação. Na etapa 3 entram os pedidos de blocos do mapa.
-- O acesso às notificações serve só para o Android entregar a música tocando. O Dakar não
-  lê nem guarda o conteúdo das notificações. Não usa a API web do Spotify.
-- A velocidade e a posição ficam na central.
+O que sai da central:
+
+- **Clima:** a consulta ao Open-Meteo (`api.open-meteo.com`), com a posição arredondada
+  para 2 casas decimais (cerca de 1 km).
+- **Mapa:** os pedidos de blocos ao OpenFreeMap (`tiles.openfreemap.org`). São os pedaços
+  de mapa da área na tela; por eles dá para saber a região que aparece no mapa, como em
+  qualquer app de mapa. Sem chave, sem conta, sem identificação.
+
+Nada mais. A posição exata fica só na memória, para desenhar a seta; não é salva nem
+enviada. O acesso às notificações serve só para o Android entregar a música tocando: o
+Dakar não lê nem guarda o conteúdo das notificações (por isso o mapa não mostra a
+próxima curva do Waze). Não usa a API web do Spotify.
+
+## Por que o Waze e o Maps não aparecem dentro do card
+
+Mostrar a tela de outro app dentro do Dakar exige permissões de sistema que só apps
+assinados com a chave da fabricante recebem, e a central não usa a chave pública de teste
+do Android. Por isso foi usado o plano B: mapa próprio (MapLibre + OpenFreeMap), e o Waze
+ou o Maps abrem em tela cheia (ou ao lado, se a central deixar). Nada da proteção do
+sistema foi alterado.
 
 ## Ainda não está nesta etapa
 
-- Mapa de verdade e navegação (etapa 3). A central não usa a chave pública de teste do
-  Android, então o plano é o mapa próprio (MapLibre + OpenFreeMap).
 - Widgets de outros apps (AppWidgetHost): a central suporta; entra junto com a
   personalização (etapa 4).
 - Escolha dos atalhos da dock e tema automático pelo nascer e pôr do sol (etapa 4).
 - Volume: a central tem botões próprios, então não há controle de volume na tela.
+
+## Etapa 2 (dados reais)
+
+Música pela sessão de mídia do Android (capa, nome, artista e controles do Spotify),
+clima e previsão pelo Open-Meteo, velocidade pelo GPS e trava da edição acima de 5 km/h.
+Permissões: **Ajustes > Permissões** (acesso às notificações, só para a música).
 
 ## Etapa 1 (tela e edição)
 
@@ -120,6 +138,13 @@ adb shell setprop persist.nwd.launcher.default br.dakar.launcher
   linha), `grade/` (grade 12 × 6 e o encaixe, com testes em `app/src/test`), `dados/`
   (sessão de mídia, clima Open-Meteo e GPS), `ui/` (cores, fonte e ícones de
   linha), `sistema/` (canal NWD, launchers, preferências), `diagnostico/` (tela da etapa 0).
+- Mapa: MapLibre Native 13.9 (licença BSD-2) em `widgets/Mapa.kt`. O endereço do estilo
+  fica em `FonteMapa.ESTILO` (OpenFreeMap "liberty"); trocar de serviço é mudar essa linha.
+  O estilo baixado é repintado com as cores do tema e perde prédios, parques e ícones.
+  Dados do mapa: © OpenStreetMap, OpenMapTiles (crédito mostrado no canto do mapa).
+- O APK leva só o código nativo arm64 (o da central). Para testar no emulador x86_64:
+  `./gradlew assembleRelease -Pemulador`. No emulador sem DNS próprio, o mapa funciona com
+  `adb shell settings put global http_proxy 10.0.2.2:<porta>`.
 - Fonte Inter incluída no app (licença SIL OFL, em `licencas/`).
 - Compilar: `./gradlew assembleRelease`; testes: `./gradlew testDebugUnitTest`. Precisa do
   Android SDK (plataforma 36) em `local.properties` (`sdk.dir=...`).

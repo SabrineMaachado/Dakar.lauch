@@ -36,6 +36,9 @@ class Tela(private val ctx: Context) {
         private set
     var navegador by mutableStateOf(prefs.getString(Prefs.NAVEGADOR, "maps") ?: "maps")
         private set
+    /** Abrir Waze/Maps ao lado da tela inicial (tela dividida), quando a central deixar. */
+    var dividir by mutableStateOf(prefs.getBoolean(Prefs.DIVIDIR, false))
+        private set
 
     var aviso by mutableStateOf("")
         private set
@@ -106,6 +109,11 @@ class Tela(private val ctx: Context) {
     fun mudarTom(t: Tom) {
         tom = t
         prefs.edit().putInt(Prefs.TOM, t.ordinal).commit()
+    }
+
+    fun mudarDividir(v: Boolean) {
+        dividir = v
+        prefs.edit().putBoolean(Prefs.DIVIDIR, v).commit()
     }
 
     fun mudarNavegador(n: String) {

@@ -150,6 +150,11 @@ fun PainelAjustes(tela: Tela, abrir: Abrir) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         for (t in Tom.entries) Pilula(t.nome, destaque = tela.tom == t) { tela.mudarTom(t) }
                     }
+                    Rotulo("Navegação (Waze e Maps)")
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Pilula("Tela cheia", destaque = !tela.dividir) { tela.mudarDividir(false) }
+                        Pilula("Ao lado", destaque = tela.dividir) { tela.mudarDividir(true) }
+                    }
                     Rotulo("Widgets")
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Pilula("Editar widgets") { tela.painel = Painel.NENHUM; tela.entrarEdicao() }

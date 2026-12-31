@@ -48,3 +48,14 @@ Lidos em 31/12/2026 pelo app de teste, na central do carro.
 ## Ainda a confirmar
 
 - Se o Dakar aparece em Configurações do carro > Padrão > Tema padrão (não é necessário).
+
+## Etapa 3: mapa e navegação
+
+- Waze e Maps dentro do card: exigiria `ActivityView`/`VirtualDisplay` com permissões de
+  sistema (assinatura da fabricante). A central não usa a chave de teste do AOSP, então
+  não dá sem quebrar a proteção. Foi usado o plano B (MapLibre + OpenFreeMap).
+- Tela dividida: o Android 10 aceita abrir um app em `WINDOWING_MODE_SPLIT_SCREEN_PRIMARY`
+  por `ActivityOptions` (opção interna, chamada por reflexão, sem permissão especial).
+  No emulador AOSP, com a tela inicial do outro lado, o Android "minimiza" o app numa
+  faixa estreita. Fica como opção experimental nos Ajustes; a confirmar na central.
+
