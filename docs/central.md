@@ -35,8 +35,13 @@ Lidos em 31/12/2026 pelo app de teste, na central do carro.
 - Tela dividida existe: vale testar abrir o Maps/Waze ao lado do launcher.
 - O layout é desenhado para 1280 × 672 dp úteis.
 
+## Launcher de terceiros: confirmado
+
+- O botão "Usar este como tela inicial" funcionou: o canal da NWD trocou
+  `persist.nwd.launcher.default` para `br.dakar.launcher` (mensagem "Pronto" na central).
+- O AGAMA Car Launcher funciona como tela inicial nesta central.
+
 ## Ainda a confirmar
 
-- Se "Usar este como tela inicial" troca `persist.nwd.launcher.default`.
 - Se o Dakar aparece em Configurações do carro > Padrão > Tema padrão.
 - Se o botão Início e a partida abrem o Dakar, e quanto tempo o original aparece antes.
