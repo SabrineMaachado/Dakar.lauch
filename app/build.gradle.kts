@@ -3,6 +3,7 @@ import java.util.Properties
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 // Assinatura: lida de keystore.properties (fora do Git). Sem ele, usa a chave de debug.
@@ -17,27 +18,14 @@ android {
 
     defaultConfig {
         applicationId = "br.dakar.launcher"
-        // Etapa 0: instala em qualquer central (Android 4.2 em diante) só para descobrir a versão real.
-        minSdk = 17
-        versionCode = 1
-        versionName = "0.0.1-teste"
-    }
-
-    // Duas versões do teste, iguais por dentro:
-    // - principal: targetSdk 22. Na central NWD (Android 10) a permissão de mexer nas
-    //   configurações do sistema vem na instalação, o que permite pedir à central para
-    //   trocar o launcher padrão. Não instala no Android 14 ou superior.
-    // - alternativo: targetSdk 29. Só para o caso de a principal não instalar.
-    flavorDimensions += "alvo"
-    productFlavors {
-        create("principal") {
-            dimension = "alvo"
-            targetSdk = 22
-        }
-        create("alternativo") {
-            dimension = "alvo"
-            targetSdk = 29
-        }
+        // A central é Android 10 (API 29), confirmado na etapa 0.
+        minSdk = 29
+        // targetSdk 22 é intencional: na central NWD a permissão WRITE_SETTINGS vem na
+        // instalação, o que permite pedir à central para trocar o launcher padrão
+        // (e voltar ao original). Também concede a localização sem pergunta.
+        targetSdk = 22
+        versionCode = 2
+        versionName = "0.1.0-etapa1"
     }
 
     signingConfigs {
@@ -53,9 +41,19 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
+        debug {
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+        }
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = false
     }
 
     lint {
@@ -73,4 +71,16 @@ kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
+}
+
+dependencies {
+    val composeBom = platform("androidx.compose:compose-bom:2025.10.01")
+    implementation(composeBom)
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-text")
+    implementation("androidx.activity:activity-compose:1.11.0")
+    implementation("androidx.core:core-ktx:1.17.0")
+
+    testImplementation("junit:junit:4.13.2")
 }

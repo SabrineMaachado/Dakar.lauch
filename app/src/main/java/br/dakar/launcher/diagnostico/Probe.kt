@@ -1,4 +1,4 @@
-package br.dakar.launcher
+package br.dakar.launcher.diagnostico
 
 import android.app.ActivityManager
 import android.content.Context
@@ -16,6 +16,7 @@ import java.security.MessageDigest
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 import java.util.Locale
+import br.dakar.launcher.sistema.Nwd
 
 /** Lê as informações da central. Só leitura: não muda nada no sistema. */
 class Probe(private val ctx: Context) {

@@ -1,4 +1,4 @@
-package br.dakar.launcher
+package br.dakar.launcher.sistema
 
 import android.content.Context
 import android.content.Intent
