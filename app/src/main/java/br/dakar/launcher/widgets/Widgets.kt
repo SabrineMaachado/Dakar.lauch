@@ -92,12 +92,13 @@ class WidgetDef(
 
 object Widgets {
     val todos = listOf(
-        WidgetDef("mapa", "Mapa", Tam(4, 3), Tam(8, 6)) { Mapa(it) },
-        WidgetDef("hora", "Hora e clima", Tam(3, 2), Tam(4, 2)) { Hora(it) },
-        WidgetDef("spotify", "Spotify", Tam(4, 2), Tam(4, 4)) { Spotify(it) },
-        WidgetDef("vel", "Velocidade", Tam(2, 2), Tam(2, 2)) { Velocidade(it) },
-        WidgetDef("dest", "Casa e trabalho", Tam(2, 2), Tam(3, 2)) { Destinos(it) },
-        WidgetDef("prev", "Previsão", Tam(4, 2), Tam(4, 2)) { Previsao(it) },
+        // Mínimos pequenos (pedido no carro): cada widget se arruma quando fica baixo ou estreito.
+        WidgetDef("mapa", "Mapa", Tam(3, 2), Tam(8, 6)) { Mapa(it) },
+        WidgetDef("hora", "Hora e clima", Tam(2, 1), Tam(4, 2)) { Hora(it) },
+        WidgetDef("spotify", "Spotify", Tam(3, 1), Tam(4, 4)) { Spotify(it) },
+        WidgetDef("vel", "Velocidade", Tam(1, 1), Tam(2, 2)) { Velocidade(it) },
+        WidgetDef("dest", "Casa e trabalho", Tam(2, 1), Tam(3, 2)) { Destinos(it) },
+        WidgetDef("prev", "Previsão", Tam(3, 1), Tam(4, 2)) { Previsao(it) },
     )
     private val porTipo = todos.associateBy { it.tipo }
     fun de(tipo: String) = porTipo[tipo]
@@ -170,6 +171,20 @@ private fun Hora(c: Contexto) {
     // Clima antigo (central sem internet): mostra de quando é.
     val antigo = tempo != null && t - tempo.hora > 45 * 60_000L
     BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxHeight < 120.dp) {
+            // Uma linha só: hora grande e, se couber, temperatura e dia ao lado.
+            val w = maxWidth
+            Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                T(hora, if (w < 200.dp) 44 else 56, p.ink, leve = true, espaco = -2f)
+                if (w >= 300.dp) {
+                    Column(Modifier.padding(start = 16.dp)) {
+                        if (tempo != null) T("${tempo.temperatura}°", 22, p.ink)
+                        T(if (antigo && tempo != null) "às ${horaCurta(tempo.hora)}" else dia, 18, p.sub)
+                    }
+                }
+            }
+            return@BoxWithConstraints
+        }
         val estreito = maxWidth <= 340.dp
         val baixo = maxHeight < 170.dp
         // Centralizada no espaço do widget (pedido no teste da etapa 1).
@@ -208,12 +223,48 @@ private fun Capa(imagem: ImageBitmap?, tamanho: Dp) {
     }
 }
 
+/** Spotify em uma linha (widget baixo): capa, nome e, se couber, os três botões. */
+@Composable
+private fun SpotifyLinha(c: Contexto, largo: Boolean) {
+    val p = LocalPaleta.current
+    val m = c.dados.midia
+    val ultima = m.liberado && !m.temSessao && m.temUltima
+    val (titulo, subtitulo) = when {
+        !m.liberado -> "Spotify" to "Falta liberar o acesso"
+        ultima -> m.ultimaTitulo to m.ultimaArtista
+        !m.temSessao -> "Spotify" to "Nada tocando"
+        else -> m.titulo.ifEmpty { "Sem título" } to m.artista
+    }
+    Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                .clickable { if (m.liberado) c.acoes.abrirSpotify() else c.acoes.liberarMusica() },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Capa(if (m.temSessao) m.capa else if (ultima) m.ultimaCapa else null, 48.dp)
+            Column(Modifier.padding(start = 12.dp)) {
+                T(titulo, 20, p.ink)
+                if (subtitulo.isNotEmpty()) T(subtitulo, 16, p.sub)
+            }
+        }
+        if (m.temSessao || ultima) {
+            if (largo) BotaoIcone("prev", "Anterior", p.ink, tamanho = 64.dp, icon = 30.dp) { m.anterior() }
+            BotaoIcone(if (m.tocando) "pause" else "play", if (m.tocando) "Pausar" else "Tocar", p.ink, tamanho = 64.dp, icon = 38.dp) { m.tocarPausar() }
+            if (largo) BotaoIcone("next", "Próxima", p.ink, tamanho = 64.dp, icon = 30.dp) { m.proxima() }
+        }
+    }
+}
+
 @Composable
 private fun Spotify(c: Contexto) {
     val p = LocalPaleta.current
     val m = c.dados.midia
     // Sem barra de volume: a central já tem botões de volume próprios.
     BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxHeight < 120.dp) {
+            SpotifyLinha(c, maxWidth >= 420.dp)
+            return@BoxWithConstraints
+        }
         val compacto = maxHeight <= 200.dp
         val largura = maxWidth - 16.dp
         // Sem sessão mas com a última música guardada (central acabou de ligar): mostra ela com o play.
@@ -300,9 +351,16 @@ private fun Pilula(texto: String, onClick: () -> Unit) {
 private fun Velocidade(c: Contexto) {
     val p = LocalPaleta.current
     val v = c.dados.gps.velocidade
-    Column(Modifier.fillMaxSize().padding(horizontal = 28.dp), verticalArrangement = Arrangement.Center) {
-        T(v?.toString() ?: "–", 92, if (v != null) p.ink else p.sub, leve = true, espaco = -4f)
-        T(if (c.dados.gps.permitido) "km/h" else "sem GPS", 24, p.sub, modifier = Modifier.padding(top = 4.dp))
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val pequeno = maxHeight < 120.dp || maxWidth < 150.dp
+        Column(
+            Modifier.fillMaxSize().padding(horizontal = if (pequeno) 8.dp else 28.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = if (pequeno) Alignment.CenterHorizontally else Alignment.Start,
+        ) {
+            T(v?.toString() ?: "–", if (pequeno) 40 else 92, if (v != null) p.ink else p.sub, leve = true, espaco = if (pequeno) -1f else -4f)
+            T(if (c.dados.gps.permitido) "km/h" else "sem GPS", if (pequeno) 15 else 24, p.sub)
+        }
     }
 }
 
@@ -322,8 +380,8 @@ private fun Destinos(c: Contexto) {
                 T(nome, 26, p.ink)
             }
         }
-        if (maxWidth >= 380.dp) {
-            Row(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
+        if (maxWidth >= 380.dp || maxHeight < 120.dp) {
+            Row(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
                 item(Modifier.weight(1f).fillMaxHeight(), "home", "Casa", c.acoes.casa)
                 item(Modifier.weight(1f).fillMaxHeight(), "work", "Trabalho", c.acoes.trabalho)
             }
@@ -356,6 +414,27 @@ private fun Previsao(c: Contexto) {
         }
         return
     }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxHeight < 120.dp) {
+            // Baixa: dia, ícone e máxima em uma linha para cada dia, lado a lado.
+            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                for (d in tempo.dias) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        T(d.nome, 15, p.sub)
+                        Icone(d.icone, p.sub, 20.dp, Modifier.padding(vertical = 2.dp))
+                        T("${d.max}°", 20, p.ink)
+                    }
+                }
+            }
+            return@BoxWithConstraints
+        }
+        PrevisaoCompleta(c, tempo)
+    }
+}
+
+@Composable
+private fun PrevisaoCompleta(c: Contexto, tempo: br.dakar.launcher.dados.Tempo) {
+    val p = LocalPaleta.current
     // Centralizada, como o relógio e a música (opção A aprovada no carro).
     Column(
         Modifier.fillMaxSize().padding(horizontal = 20.dp),

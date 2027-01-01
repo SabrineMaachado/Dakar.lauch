@@ -6,6 +6,18 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import br.dakar.launcher.home.Pilula
+import br.dakar.launcher.home.TripPainel
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -91,30 +103,59 @@ class LadoActivity : ComponentActivity() {
         }
     }
 
+    /** O app pedido foi para a direita, por cima do mapa (o Spotify aberto antes, por exemplo). */
+    private var appADireita by mutableStateOf(false)
+
     @Composable
     private fun Conteudo(acoes: Acoes, abrir: Abrir) {
         val p = LocalPaleta.current
-        val bordas = Bordas(esq = true, topo = true, dir = false, baixo = true)
-        val hora = remember { Widgets.todos.first { it.tipo == "hora" } }
-        val musica = remember { Widgets.todos.first { it.tipo == "spotify" } }
         FundoDakar()
-        Column(Modifier.fillMaxSize().padding(start = 24.dp, end = 16.dp, top = 36.dp)) {
-            Box(Modifier.fillMaxWidth().height(170.dp)) {
-                hora.conteudo(Contexto(Pos("hora", "hora", 0, 0, 4, 2), tela.dados, acoes, bordas))
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val largura = maxWidth
+            val altura = maxHeight
+            // Os mesmos widgets da coluna da esquerda da tela inicial, nas mesmas linhas da grade.
+            val esquerda = tela.layout.filter { it.tipo != "mapa" && it.x + it.w <= 4 }
+                .ifEmpty { listOf(Pos("hora", "hora", 0, 0, 4, 2), Pos("spotify", "spotify", 0, 2, 4, 4)) }
+            val topo = 36.dp
+            val dock = 96.dp
+            val lin = (altura - topo - dock) / 6
+            val col = minOf((largura - 32.dp) / 4, 150.dp)
+            val inicioX = (largura - col * 4) / 2
+            val bordas = Bordas(esq = true, topo = true, dir = false, baixo = true)
+            for (pos in esquerda) {
+                val def = Widgets.de(pos.tipo) ?: continue
+                Box(
+                    Modifier.offset(inicioX + col * pos.x, topo + lin * pos.y)
+                        .size(col * pos.w - 16.dp, lin * pos.h - 16.dp),
+                ) { def.conteudo(Contexto(pos, tela.dados, acoes, bordas)) }
             }
-            Box(Modifier.fillMaxWidth().weight(1f)) {
-                musica.conteudo(Contexto(Pos("spotify", "spotify", 0, 2, 4, 4), tela.dados, acoes, bordas))
+
+            if (tela.tripAberto) {
+                Box(Modifier.zIndex(5f)) { TripPainel(tela, largura, altura, largura) }
             }
+
+            // Todos os botões (um pouco menores para caber na metade da tela).
             Row(
-                Modifier.fillMaxWidth().height(96.dp),
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(dock).zIndex(6f),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                BotaoIcone("home", "Tela inicial", p.sub, icon = 36.dp) { telaInicial() }
-                BotaoIcone("grid", "Todos os aplicativos", p.sub, icon = 36.dp) { tela.painel = Painel.APPS }
+                BotaoIcone("home", "Tela inicial", p.sub, tamanho = 68.dp, icon = 32.dp) { telaInicial() }
+                BotaoIcone("music", "Spotify", p.sub, tamanho = 68.dp, icon = 32.dp) { abrir.spotify() }
+                Box(Modifier.clip(CircleShape).background(if (tela.tripAberto) p.fill else Color.Transparent)) {
+                    BotaoIcone("trip", "Trip", if (tela.tripAberto) p.ink else p.sub, tamanho = 68.dp, icon = 32.dp) { tela.tripAberto = !tela.tripAberto }
+                }
+                BotaoIcone("grid", "Todos os aplicativos", p.sub, tamanho = 68.dp, icon = 32.dp) { tela.painel = Painel.APPS }
                 // Editar e Ajustes precisam da tela inteira: voltam à tela inicial já abrindo cada um.
-                BotaoIcone("edit", "Editar widgets", p.sub, icon = 36.dp) { telaInicial(MainActivity.ACAO_EDITAR) }
-                BotaoIcone("gear", "Ajustes", p.sub, icon = 36.dp) { telaInicial(MainActivity.ACAO_AJUSTES) }
+                BotaoIcone("edit", "Editar widgets", p.sub, tamanho = 68.dp, icon = 32.dp) { telaInicial(MainActivity.ACAO_EDITAR) }
+                BotaoIcone("gear", "Ajustes", p.sub, tamanho = 68.dp, icon = 32.dp) { telaInicial(MainActivity.ACAO_AJUSTES) }
+            }
+
+            // O app foi para a direita: o mapa volta com este botão (ou com o Início).
+            if (appADireita) {
+                Box(Modifier.align(Alignment.TopCenter).padding(top = 30.dp).zIndex(7f)) {
+                    Pilula("Voltar ao mapa", "map", destaque = true) { abrir.mapaDeVolta(); appADireita = false }
+                }
             }
         }
     }
@@ -123,15 +164,16 @@ class LadoActivity : ComponentActivity() {
 
     /**
      * Confere se o app pedido cobriu o painel (apareceu à esquerda). Se em 4 s o painel ainda está
-     * à vista, o app foi para a direita, por cima do mapa: traz o mapa de volta e explica.
+     * à vista, o app foi para a direita, por cima do mapa: mostra o botão "Voltar ao mapa".
      */
     private fun conferirEsquerda(abrir: Abrir, @Suppress("UNUSED_PARAMETER") pedido: Intent) {
         espera.removeCallbacksAndMessages(null)
         espera.postDelayed({
             if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return@postDelayed
-            Dividir.anotar("app não veio à esquerda: mapa de volta")
-            abrir.mapaDeVolta()
-            tela.avisar("Este app já estava aberto do lado direito. Feche-o uma vez nos apps recentes (botão quadrado) e ele passa a abrir aqui.")
+            // Não traz o mapa de volta sozinho: dá tempo de usar o app (escolher a playlist).
+            // O mapa volta pelo botão "Voltar ao mapa" (pedido no carro) ou com o Início.
+            Dividir.anotar("app abriu à direita: botão Voltar ao mapa")
+            appADireita = true
         }, 4000)
     }
 
@@ -180,6 +222,7 @@ class LadoActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        appADireita = false
         tela.dados.gps.parar()
         tela.dados.midia.parar()
     }

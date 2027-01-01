@@ -114,6 +114,15 @@ class Tela(private val ctx: Context) {
         prefs.edit().putInt(Prefs.TOM, t.ordinal).commit()
     }
 
+    /** Tocar a última música sozinho ao ligar a central. */
+    var tocarAoLigar by mutableStateOf(prefs.getBoolean(Prefs.TOCAR_AO_LIGAR, true))
+        private set
+
+    fun mudarTocarAoLigar(v: Boolean) {
+        tocarAoLigar = v
+        prefs.edit().putBoolean(Prefs.TOCAR_AO_LIGAR, v).commit()
+    }
+
     /** Aumenta quando o modo "ao lado" é ligado nos Ajustes: a tela inicial começa a divisão. */
     var pedidoDividir by mutableIntStateOf(0)
         private set

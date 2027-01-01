@@ -157,7 +157,9 @@ fun PainelAjustes(tela: Tela, abrir: Abrir) {
                     Rotulo("Ao ligar a central")
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Pilula("Só o Dakar", destaque = !tela.dividir) { tela.mudarDividir(false) }
-                        Pilula("Dakar + navegador", destaque = tela.dividir) { tela.mudarDividir(true) }
+                        Pilula("Com navegador", destaque = tela.dividir) { tela.mudarDividir(true) }
+                        // Liga e desliga: tocar a última música sozinho ao ligar a central.
+                        Pilula("Música", "music", destaque = tela.tocarAoLigar) { tela.mudarTocarAoLigar(!tela.tocarAoLigar) }
                     }
                     Rotulo("Widgets")
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

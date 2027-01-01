@@ -16,7 +16,7 @@ a música (testada no carro).
 
 ### Instalar
 
-Copie **`dakar-etapa3-v10.apk`** para a raiz do pendrive e abra pelo gerenciador de arquivos
+Copie **`dakar-etapa3-v11.apk`** para a raiz do pendrive e abra pelo gerenciador de arquivos
 da central. Ele instala **por cima** (mesmo app, mesma chave), mantém o layout, as
 permissões e continua como tela inicial. Se o Windows salvar como `.apk.zip`, apague o
 `.zip` do nome. O arquivo é maior que o anterior (cerca de 15 MB) por causa do mapa.
@@ -68,9 +68,18 @@ permissões e continua como tela inicial. Se o Windows salvar como `.apk.zip`, a
 - **Cores:** em Ajustes, "Tema e cor de fundo" tem 7 tons (Neutro, Azul, Grafite, Índigo,
   Petróleo, Verde e Vinho), mostrados como amostras do degradê.
 - **Apps à esquerda na tela dividida:** abrem dentro da janela do painel, mesmo os que já
-  estavam abertos. Alguns apps têm sempre uma janela só (o Android chama de "singleTask"); se um
-  deles já estava aberto do lado direito, o Dakar traz o mapa de volta em 4 segundos e avisa: é
-  só fechar esse app uma vez nos apps recentes. A casinha desfaz a divisão por completo.
+  estavam abertos. Alguns apps têm sempre uma janela só (o Spotify é um deles); se um desses já
+  estava aberto, o Android 10 o abre do lado direito e não deixa mudar de lado. Aí aparece o
+  botão **Voltar ao mapa** no painel (o Início também traz o mapa de volta). A casinha desfaz a
+  divisão por completo.
+- **Painel da tela dividida:** os mesmos widgets da coluna da esquerda da tela inicial e todos
+  os botões (casinha, música, trip, aplicativos, lápis e ajustes); o Trip abre ali também.
+- **Widgets menores:** dá para diminuir até uma linha (e a velocidade até um quadradinho); o
+  conteúdo se arruma (hora numa linha, música numa linha com o play, previsão compacta).
+- **Música ao ligar:** em Ajustes > Ao ligar a central, o botão **Música** (ligado de início)
+  toca a última música sozinho quando a central liga ou acorda (tela apagada por mais de 1
+  minuto): espera 8 segundos e manda o "play", como um botão Bluetooth. Se já estiver tocando
+  algo (o rádio, por exemplo), não faz nada.
 - **Coluna da esquerda centralizada** (opção A, escolhida no carro): relógio, música, controles
   e previsão no mesmo eixo central.
 - **Dock da tela inicial:** sem o ícone de navegação (os botões Maps e Waze do mapa fazem isso).
