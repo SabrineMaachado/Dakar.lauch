@@ -30,6 +30,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
@@ -112,6 +114,30 @@ object Widgets {
 }
 
 // ------------------------------------------------------------------ peças comuns
+
+/**
+ * Botão com o ícone de verdade de um app instalado (o do Spotify, por exemplo), o mesmo da lista
+ * de aplicativos. Se o app não estiver instalado, usa o ícone de linha [reserva].
+ */
+@Composable
+fun BotaoApp(pacote: String, reserva: String, descricao: String, cor: Color, tamanho: Dp = 76.dp, icon: Dp = 36.dp, onClick: () -> Unit) {
+    val c = androidx.compose.ui.platform.LocalContext.current
+    val dens = androidx.compose.ui.platform.LocalDensity.current
+    val imagem = remember(pacote) {
+        try {
+            val px = with(dens) { icon.roundToPx() } * 2
+            c.packageManager.getApplicationIcon(pacote).toBitmap(px, px).asImageBitmap()
+        } catch (_: Exception) {
+            null
+        }
+    }
+    Box(
+        Modifier.size(tamanho).clip(CircleShape).clickable(onClick = onClick).semantics { contentDescription = descricao },
+        contentAlignment = Alignment.Center,
+    ) {
+        if (imagem != null) Image(imagem, null, Modifier.size(icon)) else Icone(reserva, cor, icon)
+    }
+}
 
 /** Botão redondo de ícone, com área de toque de no mínimo 76 dp. */
 @Composable

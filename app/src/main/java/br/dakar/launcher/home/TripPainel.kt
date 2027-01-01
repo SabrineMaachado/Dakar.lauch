@@ -41,6 +41,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import br.dakar.launcher.dados.Trip
 import br.dakar.launcher.dados.Trips
 import br.dakar.launcher.ui.FundoDakar
 import br.dakar.launcher.ui.LocalPaleta
@@ -58,6 +59,7 @@ import kotlinx.coroutines.launch
 fun TripPainel(tela: Tela, largura: Dp, alturaTela: Dp, larguraTela: Dp) {
     val p = LocalPaleta.current
     var teclado by remember { mutableStateOf(false) }
+    var historico by remember { mutableStateOf(false) }
     Box(
         Modifier.width(largura).fillMaxSize().clipToBounds()
             .pointerInput(Unit) { detectTapGestures { } }, // não deixa o toque passar para os widgets
@@ -73,22 +75,24 @@ fun TripPainel(tela: Tela, largura: Dp, alturaTela: Dp, larguraTela: Dp) {
             for (i in 0..2) {
                 LinhaTrip(tela, i)
                 // Só no trip C: litros abastecidos e a média de consumo.
-                if (i == 2) Consumo { teclado = true }
+                if (i == 2) Consumo({ teclado = true }, { historico = true })
             }
             BasicText("Toque: começa ou pausa  ·  Segure 3 s: zera", style = texto(15.ssp, p.sub))
         }
         if (teclado) TecladoLitros(tela) { teclado = false }
+        if (historico) HistoricoConsumo { historico = false }
     }
 }
 
 /** Caixinha do trip C: litros informados e km/L; um toque abre o teclado. */
 @Composable
-private fun Consumo(abrir: () -> Unit) {
+private fun Consumo(abrir: () -> Unit, abrirHistorico: () -> Unit) {
     val p = LocalPaleta.current
     val litros = Trips.litrosC
     val kml = Trips.kmPorLitroC
+    Row(Modifier.padding(start = 78.dp), verticalAlignment = Alignment.CenterVertically) {
     Row(
-        Modifier.padding(start = 78.dp).height(64.dp).clip(RoundedCornerShape(32.dp)).background(p.fill)
+        Modifier.height(64.dp).clip(RoundedCornerShape(32.dp)).background(p.fill)
             .clickable(onClick = abrir).padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -99,6 +103,44 @@ private fun Consumo(abrir: () -> Unit) {
             BasicText(Trips.textoLitros(litros), Modifier.padding(start = 12.dp), style = texto(19.ssp, p.sub))
             BasicText("  ·  ", style = texto(19.ssp, p.sub))
             BasicText(Trips.textoKmL(kml), style = texto(24.ssp, p.ink))
+        }
+    }
+    // Histórico de consumo (abre no mesmo painel).
+    Box(Modifier.padding(start = 8.dp).clip(RoundedCornerShape(32.dp))) {
+        br.dakar.launcher.widgets.BotaoIcone("list", "Histórico de consumo", p.sub, tamanho = 64.dp, icon = 28.dp) { abrirHistorico() }
+    }
+    }
+}
+
+/** Histórico de consumo do trip C: média geral e os últimos abastecimentos. */
+@Composable
+private fun HistoricoConsumo(fechar: () -> Unit) {
+    val p = LocalPaleta.current
+    val data = remember { java.text.SimpleDateFormat("dd/MM", java.util.Locale("pt", "BR")) }
+    Box(
+        Modifier.fillMaxSize().zIndex(8f).background(p.bg)
+            .pointerInput(Unit) { detectTapGestures { } },
+    ) {
+        Column(Modifier.fillMaxSize().padding(start = 40.dp, end = 24.dp, top = 30.dp, bottom = 110.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BasicText("Consumo", Modifier.weight(1f), style = texto(30.ssp, p.ink, leve = true))
+                br.dakar.launcher.widgets.BotaoIcone("close", "Fechar", p.ink, icon = 32.dp) { fechar() }
+            }
+            val media = Trips.mediaGeral
+            BasicText(
+                if (media == null) "Ainda sem abastecimentos. Informe os litros no trip C." else "Média geral: " + Trips.textoKmL(media),
+                Modifier.padding(top = 6.dp, bottom = 14.dp), style = texto(if (media == null) 18.ssp else 24.ssp, if (media == null) p.sub else p.ink),
+            )
+            androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f)) {
+                items(Trips.historico.size) { k ->
+                    val h = Trips.historico[k]
+                    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        BasicText(data.format(java.util.Date(h.quando)), Modifier.width(64.dp), style = texto(18.ssp, p.sub))
+                        BasicText(Trips.textoKm(Trip(metros = h.km * 1000)) + "  ·  " + Trips.textoLitros(h.litros), Modifier.weight(1f), style = texto(18.ssp, p.sub), maxLines = 1)
+                        BasicText(Trips.textoKmL(h.kmPorLitro), style = texto(22.ssp, p.ink))
+                    }
+                }
+            }
         }
     }
 }
@@ -124,7 +166,7 @@ private fun TecladoLitros(tela: Tela, fechar: () -> Unit) {
         }
     }
     Box(
-        Modifier.fillMaxSize().zIndex(8f).background(p.bg.copy(alpha = 0.96f))
+        Modifier.fillMaxSize().zIndex(8f).background(p.bg)
             .pointerInput(Unit) { detectTapGestures { } },
         contentAlignment = Alignment.Center,
     ) {

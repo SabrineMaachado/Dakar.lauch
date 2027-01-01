@@ -210,6 +210,13 @@ internal fun Mapa(c: Contexto) {
         val m = mapa ?: return@LaunchedEffect
         atualizarPontos()
         if (!seguir || local == null) return@LaunchedEffect
+        // Só mexe a câmera se o carro andou (mais de 1,5 m) ou virou (mais de 3°). Parado, o mapa
+        // fica quieto e não redesenha à toa (economiza processador; o GPS manda posição todo segundo).
+        val alvo = m.cameraPosition.target
+        val andou = alvo == null || alvo.distanceTo(LatLng(local.latitude, local.longitude)) > 1.5
+        val virou = rumo != null && kotlin.math.abs(((rumo - m.cameraPosition.bearing.toFloat() + 540f) % 360f) - 180f) > 3f
+        val longe = m.cameraPosition.zoom < 12
+        if (!andou && !virou && !longe) return@LaunchedEffect
         val cam = CameraPosition.Builder()
             .target(LatLng(local.latitude, local.longitude))
             .zoom(if (m.cameraPosition.zoom < 12) 16.0 else m.cameraPosition.zoom)

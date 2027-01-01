@@ -16,7 +16,7 @@ a música (testada no carro).
 
 ### Instalar
 
-Copie **`dakar-etapa3-v12.apk`** para a raiz do pendrive e abra pelo gerenciador de arquivos
+Copie **`dakar-etapa3-v13.apk`** para a raiz do pendrive e abra pelo gerenciador de arquivos
 da central. Ele instala **por cima** (mesmo app, mesma chave), mantém o layout, as
 permissões e continua como tela inicial. Se o Windows salvar como `.apk.zip`, apague o
 `.zip` do nome. O arquivo é maior que o anterior (cerca de 15 MB) por causa do mapa.
@@ -68,6 +68,12 @@ permissões e continua como tela inicial. Se o Windows salvar como `.apk.zip`, a
 - **Consumo no trip C:** embaixo do trip C, a caixinha do combustível abre um teclado grande
   para digitar os litros abastecidos e mostra a média (km/L = km do trip C ÷ litros). Zerar o
   trip C também limpa os litros. Rotina: no posto, digite os litros, veja a média e zere o C.
+  O botão de lista ao lado abre o **histórico de consumo**: média geral e os abastecimentos
+  (data, km, litros e km/L). Corrigir os litros antes de zerar atualiza o mesmo abastecimento.
+- **Ícone do Spotify:** o botão de música usa o ícone do próprio app Spotify instalado na
+  central (o mesmo da lista de aplicativos); sem o Spotify, volta a nota musical.
+- **Mapa parado, processador livre:** a câmera só se mexe quando o carro anda ou vira; parado,
+  o mapa não redesenha.
 - **Cores:** em Ajustes, "Tema e cor de fundo" tem 7 tons (Neutro, Azul, Grafite, Índigo,
   Petróleo, Verde e Vinho), mostrados como amostras do degradê.
 - **Apps à esquerda na tela dividida:** abrem dentro da janela do painel, mesmo os que já

@@ -13,6 +13,11 @@ import java.text.DecimalFormatSymbols
 import java.util.Locale
 import kotlin.math.max
 
+/** Um abastecimento do histórico do trip C. */
+data class Abastecimento(val quando: Long, val km: Double, val litros: Double) {
+    val kmPorLitro get() = if (litros > 0) km / litros else 0.0
+}
+
 /** Um trip: distância, tempo andando, velocidade máxima e se está contando. */
 data class Trip(
     val metros: Double = 0.0,
@@ -41,9 +46,29 @@ object Trips {
     /** km/L do trip C, ou null se os litros ainda não foram informados. */
     val kmPorLitroC: Double? get() = if (litrosC > 0.0) lista[2].km / litrosC else null
 
+    /** Histórico de consumo (mais recente primeiro, até 30). */
+    val historico = mutableStateListOf<Abastecimento>()
+
+    /** Este tanque (desde o último zerar do C) já entrou no histórico: corrigir os litros atualiza. */
+    private var cicloRegistrado = false
+
+    /** Média geral de todo o histórico (total de km ÷ total de litros). */
+    val mediaGeral: Double?
+        get() {
+            val l = historico.sumOf { it.litros }
+            return if (l > 0) historico.sumOf { it.km } / l else null
+        }
+
     fun definirLitrosC(c: Context, litros: Double) {
         carregar(c)
         litrosC = litros.coerceIn(0.0, 999.9)
+        val km = lista[2].km
+        if (litrosC > 0.0 && km > 0.0) {
+            val novo = Abastecimento(System.currentTimeMillis(), km, litrosC)
+            if (cicloRegistrado && historico.isNotEmpty()) historico[0] = novo else historico.add(0, novo)
+            while (historico.size > 30) historico.removeAt(historico.size - 1)
+            cicloRegistrado = true
+        }
         salvar(c)
     }
 
@@ -65,6 +90,16 @@ object Trips {
             )
         }
         litrosC = java.lang.Double.longBitsToDouble(p.getLong("trip2_litros", 0L))
+        cicloRegistrado = p.getBoolean("trip2_registrado", false)
+        historico.clear()
+        try {
+            val a = org.json.JSONArray(p.getString("consumo_historico", "[]"))
+            for (k in 0 until a.length()) {
+                val o = a.getJSONObject(k)
+                historico.add(Abastecimento(o.getLong("t"), o.getDouble("km"), o.getDouble("l")))
+            }
+        } catch (_: Exception) {
+        }
     }
 
     fun salvar(c: Context) {
@@ -77,6 +112,10 @@ object Trips {
                 .putBoolean("trip${i}_ativo", t.ativo)
         }
         e.putLong("trip2_litros", java.lang.Double.doubleToLongBits(litrosC))
+        e.putBoolean("trip2_registrado", cicloRegistrado)
+        val a = org.json.JSONArray()
+        for (h in historico) a.put(org.json.JSONObject().put("t", h.quando).put("km", h.km).put("l", h.litros))
+        e.putString("consumo_historico", a.toString())
         e.apply()
         ultimoSalvo = SystemClock.elapsedRealtime()
     }
@@ -97,7 +136,7 @@ object Trips {
         carregar(c)
         lista[i] = Trip()
         // Zerar o trip C também limpa os litros: pronto para o próximo abastecimento.
-        if (i == 2) litrosC = 0.0
+        if (i == 2) { litrosC = 0.0; cicloRegistrado = false }
         salvar(c)
         TripServico.atualizar(c)
     }
