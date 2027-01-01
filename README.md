@@ -16,7 +16,7 @@ a música (testada no carro).
 
 ### Instalar
 
-Copie **`dakar-etapa3-v11.apk`** para a raiz do pendrive e abra pelo gerenciador de arquivos
+Copie **`dakar-etapa3-v12.apk`** para a raiz do pendrive e abra pelo gerenciador de arquivos
 da central. Ele instala **por cima** (mesmo app, mesma chave), mantém o layout, as
 permissões e continua como tela inicial. Se o Windows salvar como `.apk.zip`, apague o
 `.zip` do nome. O arquivo é maior que o anterior (cerca de 15 MB) por causa do mapa.
@@ -65,6 +65,9 @@ permissões e continua como tela inicial. Se o Windows salvar como `.apk.zip`, a
   A distância vem do GPS, ignorando o tremido de quando o carro está parado. Enquanto algum trip
   conta, o Android mostra um aviso fixo na barra de notificações ("Dakar: contando"), e ele
   continua contando mesmo com o Waze em tela cheia. Os totais ficam guardados só na central.
+- **Consumo no trip C:** embaixo do trip C, a caixinha do combustível abre um teclado grande
+  para digitar os litros abastecidos e mostra a média (km/L = km do trip C ÷ litros). Zerar o
+  trip C também limpa os litros. Rotina: no posto, digite os litros, veja a média e zere o C.
 - **Cores:** em Ajustes, "Tema e cor de fundo" tem 7 tons (Neutro, Azul, Grafite, Índigo,
   Petróleo, Verde e Vinho), mostrados como amostras do degradê.
 - **Apps à esquerda na tela dividida:** abrem dentro da janela do painel, mesmo os que já

@@ -4,6 +4,12 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import br.dakar.launcher.ui.Icone
+import androidx.compose.ui.zIndex
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -51,6 +57,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun TripPainel(tela: Tela, largura: Dp, alturaTela: Dp, larguraTela: Dp) {
     val p = LocalPaleta.current
+    var teclado by remember { mutableStateOf(false) }
     Box(
         Modifier.width(largura).fillMaxSize().clipToBounds()
             .pointerInput(Unit) { detectTapGestures { } }, // não deixa o toque passar para os widgets
@@ -63,8 +70,87 @@ fun TripPainel(tela: Tela, largura: Dp, alturaTela: Dp, larguraTela: Dp) {
             Modifier.fillMaxSize().padding(start = 40.dp, end = 24.dp, top = 30.dp, bottom = 110.dp),
             verticalArrangement = Arrangement.SpaceEvenly,
         ) {
-            for (i in 0..2) LinhaTrip(tela, i)
+            for (i in 0..2) {
+                LinhaTrip(tela, i)
+                // Só no trip C: litros abastecidos e a média de consumo.
+                if (i == 2) Consumo { teclado = true }
+            }
             BasicText("Toque: começa ou pausa  ·  Segure 3 s: zera", style = texto(15.ssp, p.sub))
+        }
+        if (teclado) TecladoLitros(tela) { teclado = false }
+    }
+}
+
+/** Caixinha do trip C: litros informados e km/L; um toque abre o teclado. */
+@Composable
+private fun Consumo(abrir: () -> Unit) {
+    val p = LocalPaleta.current
+    val litros = Trips.litrosC
+    val kml = Trips.kmPorLitroC
+    Row(
+        Modifier.padding(start = 78.dp).height(64.dp).clip(RoundedCornerShape(32.dp)).background(p.fill)
+            .clickable(onClick = abrir).padding(horizontal = 20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icone("fuel", p.sub, 26.dp)
+        if (litros <= 0.0 || kml == null) {
+            BasicText("Informar litros", Modifier.padding(start = 12.dp), style = texto(19.ssp, p.sub))
+        } else {
+            BasicText(Trips.textoLitros(litros), Modifier.padding(start = 12.dp), style = texto(19.ssp, p.sub))
+            BasicText("  ·  ", style = texto(19.ssp, p.sub))
+            BasicText(Trips.textoKmL(kml), style = texto(24.ssp, p.ink))
+        }
+    }
+}
+
+/** Teclado numérico grande para os litros (sem o teclado do Android, mais fácil no carro). */
+@Composable
+private fun TecladoLitros(tela: Tela, fechar: () -> Unit) {
+    val p = LocalPaleta.current
+    val c = LocalContext.current
+    var texto by remember {
+        mutableStateOf(if (Trips.litrosC > 0.0) Trips.textoLitros(Trips.litrosC).removeSuffix(" L").replace(".", "") else "")
+    }
+    fun tecla(k: String) {
+        texto = when (k) {
+            "⌫" -> texto.dropLast(1)
+            "," -> if (texto.contains(",")) texto else (texto.ifEmpty { "0" } + ",")
+            else -> {
+                val decimais = texto.substringAfter(",", "")
+                if (texto.contains(",") && decimais.length >= 1) texto
+                else if (!texto.contains(",") && texto.length >= 3) texto
+                else texto + k
+            }
+        }
+    }
+    Box(
+        Modifier.fillMaxSize().zIndex(8f).background(p.bg.copy(alpha = 0.96f))
+            .pointerInput(Unit) { detectTapGestures { } },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(Modifier.padding(horizontal = 24.dp).width(360.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            BasicText("Litros abastecidos (trip C)", style = texto(18.ssp, p.sub))
+            BasicText((texto.ifEmpty { "0" }) + " L", Modifier.padding(vertical = 10.dp), style = texto(44.ssp, p.ink, leve = true))
+            for (linha in listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf(",", "0", "⌫"))) {
+                Row(Modifier.padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (k in linha) {
+                        Box(
+                            Modifier.width(112.dp).height(70.dp).clip(RoundedCornerShape(20.dp)).background(p.fill)
+                                .clickable { tecla(k) },
+                            contentAlignment = Alignment.Center,
+                        ) { BasicText(k, style = texto(30.ssp, p.ink)) }
+                    }
+                }
+            }
+            Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Pilula("Cancelar") { fechar() }
+                Pilula("OK", destaque = true) {
+                    val l = texto.replace(",", ".").toDoubleOrNull() ?: 0.0
+                    Trips.definirLitrosC(c, l)
+                    Trips.kmPorLitroC?.let { tela.avisar("Consumo: " + Trips.textoKmL(it)) }
+                    fechar()
+                }
+            }
         }
     }
 }

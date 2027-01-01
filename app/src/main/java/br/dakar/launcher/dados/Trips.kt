@@ -3,7 +3,10 @@ package br.dakar.launcher.dados
 import android.content.Context
 import android.location.Location
 import android.os.SystemClock
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.setValue
 import br.dakar.launcher.sistema.Prefs
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
@@ -31,6 +34,19 @@ object Trips {
     val nomes = listOf("A", "B", "C")
     val lista = mutableStateListOf(Trip(), Trip(), Trip())
 
+    /** Só no trip C: litros abastecidos, para a média de consumo (km/L). 0 = não informado. */
+    var litrosC by mutableDoubleStateOf(0.0)
+        private set
+
+    /** km/L do trip C, ou null se os litros ainda não foram informados. */
+    val kmPorLitroC: Double? get() = if (litrosC > 0.0) lista[2].km / litrosC else null
+
+    fun definirLitrosC(c: Context, litros: Double) {
+        carregar(c)
+        litrosC = litros.coerceIn(0.0, 999.9)
+        salvar(c)
+    }
+
     private const val LIMITE_M = 100_000_000.0 // 100.000 km: volta a zero
     private var carregado = false
     private var ultimo: Location? = null
@@ -48,6 +64,7 @@ object Trips {
                 ativo = p.getBoolean("trip${i}_ativo", false),
             )
         }
+        litrosC = java.lang.Double.longBitsToDouble(p.getLong("trip2_litros", 0L))
     }
 
     fun salvar(c: Context) {
@@ -59,6 +76,7 @@ object Trips {
                 .putLong("trip${i}_max", java.lang.Double.doubleToLongBits(t.maxKmh))
                 .putBoolean("trip${i}_ativo", t.ativo)
         }
+        e.putLong("trip2_litros", java.lang.Double.doubleToLongBits(litrosC))
         e.apply()
         ultimoSalvo = SystemClock.elapsedRealtime()
     }
@@ -78,6 +96,8 @@ object Trips {
     fun zerar(c: Context, i: Int) {
         carregar(c)
         lista[i] = Trip()
+        // Zerar o trip C também limpa os litros: pronto para o próximo abastecimento.
+        if (i == 2) litrosC = 0.0
         salvar(c)
         TripServico.atualizar(c)
     }
@@ -132,4 +152,8 @@ object Trips {
     }
 
     fun textoVel(kmh: Double) = km0.format(kmh) + " km/h"
+
+    fun textoLitros(l: Double) = km1.format(l) + " L"
+
+    fun textoKmL(v: Double) = km1.format(v) + " km/L"
 }
