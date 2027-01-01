@@ -76,6 +76,14 @@ object Rede {
         System.getProperty("http.proxyHost")?.takeIf { it.isNotBlank() }?.let {
             linhas += "Proxy" to "$it:${System.getProperty("http.proxyPort")}"
         }
+        linhas += "Permissão de internet por app (o que o Android registra)" to permissoes(ctx)
+        linhas += "Criar conexão (teste direto)" to try {
+            java.net.DatagramSocket().close()
+            "permitido"
+        } catch (e: Throwable) {
+            "bloqueado: ${motivo(e)}"
+        }
+        linhas += "Número do app no Android (uid)" to android.os.Process.myUid().toString()
         for ((nome, endereco) in alvos) {
             val host = URL(endereco).host
             val dns = try {
@@ -104,9 +112,64 @@ object Rede {
             }
             linhas += nome to "$dns\n$http"
         }
+        linhas += "Ajustes da central ligados a rede (só leitura)" to ajustesDeRede(ctx)
+        linhas += "Propriedades do sistema ligadas a rede (só leitura)" to propriedadesDeRede()
         linhas += "Último erro do mapa" to (erroMapa ?: "nenhum")
         linhas += "Último erro do clima" to (erroClima ?: "nenhum")
         return linhas
+    }
+
+    private val apps = listOf(
+        "Dakar" to "br.dakar.launcher",
+        "Waze" to "com.waze",
+        "Google Maps" to "com.google.android.apps.maps",
+        "Spotify" to "com.spotify.music",
+    )
+
+    /** Se o Android considera que cada app tem a permissão de internet (e de localização). */
+    private fun permissoes(ctx: Context): String {
+        val pm = ctx.packageManager
+        return apps.joinToString("\n") { (nome, pkg) ->
+            try {
+                pm.getPackageInfo(pkg, 0)
+                val net = pm.checkPermission(android.Manifest.permission.INTERNET, pkg) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                val gps = pm.checkPermission(android.Manifest.permission.ACCESS_FINE_LOCATION, pkg) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                "$nome: internet ${if (net) "sim" else "NÃO"}, localização ${if (gps) "sim" else "NÃO"}"
+            } catch (_: Throwable) {
+                "$nome: não instalado"
+            }
+        }
+    }
+
+    private val chaveDeRede = Regex("white|black|firewall|internet|netctrl|net_?control|network_?(access|control|perm|manage)|traffic|flow|data_?(control|limit|permission)|uid_?net", RegexOption.IGNORE_CASE)
+
+    /** Ajustes (Settings) cujo nome fala de rede, lista branca ou bloqueio. Só lê. */
+    private fun ajustesDeRede(ctx: Context): String {
+        val achados = mutableListOf<String>()
+        for (tabela in listOf("system", "global", "secure")) {
+            try {
+                ctx.contentResolver.query(android.net.Uri.parse("content://settings/$tabela"), arrayOf("name", "value"), null, null, null)?.use { c ->
+                    while (c.moveToNext()) {
+                        val nome = c.getString(0) ?: continue
+                        if (chaveDeRede.containsMatchIn(nome)) achados += "$tabela.$nome = ${(c.getString(1) ?: "").take(90)}"
+                    }
+                }
+            } catch (_: Throwable) {
+                achados += "$tabela: não consegui ler"
+            }
+        }
+        return achados.take(20).joinToString("\n").ifEmpty { "nenhum" }
+    }
+
+    /** Propriedades do sistema (getprop) que falam de rede, lista branca ou bloqueio. Só lê. */
+    private fun propriedadesDeRede(): String = try {
+        val p = Runtime.getRuntime().exec(arrayOf("getprop"))
+        val linhas = p.inputStream.bufferedReader().readLines()
+        p.destroy()
+        linhas.filter { chaveDeRede.containsMatchIn(it) || (it.contains("nwd", true) && it.contains("net", true)) }
+            .take(20).joinToString("\n") { it.take(110) }.ifEmpty { "nenhuma" }
+    } catch (e: Throwable) {
+        "não consegui ler (${e.javaClass.simpleName})"
     }
 
     private fun conexao(ctx: Context): String = try {

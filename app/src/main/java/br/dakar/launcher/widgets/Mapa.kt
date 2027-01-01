@@ -31,6 +31,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
@@ -96,7 +101,7 @@ internal fun Mapa(c: Contexto) {
     val local = gps.local
     val rumo = gps.rumo
 
-    val mapView = remember { criarMapa(ctx, p.terra.toArgb()) }
+    val mapView = remember { criarMapa(ctx) }
     var mapa by remember { mutableStateOf<MapLibreMap?>(null) }
     var estilo by remember { mutableStateOf<Style?>(null) }
     var semInternet by remember { mutableStateOf(false) }
@@ -233,7 +238,23 @@ internal fun Mapa(c: Contexto) {
             }
         }
 
-        AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
+        // O mapa não tem cor de fundo própria: as ruas ficam sobre o degradê da tela e se
+        // dissolvem nele em cada lado que não encosta na borda (e sempre embaixo, atrás da dock).
+        val fadeBaixo = if (b.baixo) 190.dp else 110.dp
+        AndroidView(
+            factory = { mapView },
+            modifier = Modifier.fillMaxSize()
+                .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+                .drawWithContent {
+                    drawContent()
+                    val preto = Color.Black
+                    val nada = Color.Transparent
+                    if (!b.esq) drawRect(Brush.horizontalGradient(listOf(nada, preto), endX = fadeEsq.toPx()), blendMode = BlendMode.DstIn)
+                    if (!b.dir) drawRect(Brush.horizontalGradient(listOf(preto, nada), startX = size.width - 110.dp.toPx(), endX = size.width), blendMode = BlendMode.DstIn)
+                    if (!b.topo) drawRect(Brush.verticalGradient(listOf(nada, preto), endY = 110.dp.toPx()), blendMode = BlendMode.DstIn)
+                    drawRect(Brush.verticalGradient(listOf(preto, nada), startY = size.height - fadeBaixo.toPx(), endY = size.height), blendMode = BlendMode.DstIn)
+                },
+        )
 
         // Posição do carro: seta na cor do texto, apontando para onde o carro vai.
         pontoPos?.let { pt ->
@@ -257,22 +278,25 @@ internal fun Mapa(c: Contexto) {
             }
         }
 
-        // Dissolve no fundo: degradê por cima do mapa em cada lado que não encosta na borda da tela.
-        // Embaixo ele sempre dissolve (atrás da dock, quando chega lá).
-        val transp = p.bg.copy(alpha = 0f)
-        if (!b.esq) Box(Modifier.align(Alignment.CenterStart).fillMaxHeight().width(fadeEsq).background(Brush.horizontalGradient(listOf(p.bg, transp))))
-        if (!b.dir) Box(Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(110.dp).background(Brush.horizontalGradient(listOf(transp, p.bg))))
-        if (!b.topo) Box(Modifier.align(Alignment.TopStart).fillMaxWidth().height(110.dp).background(Brush.verticalGradient(listOf(p.bg, transp))))
-        Box(
-            Modifier.align(Alignment.BottomStart).fillMaxWidth().height(if (b.baixo) 190.dp else 110.dp)
-                .background(Brush.verticalGradient(listOf(transp, p.bg)))
-        )
-
         if (semInternet) {
             Column(Modifier.padding(start = esq, top = topo + 20.dp, end = 220.dp)) {
                 BasicText("Mapa sem internet", style = texto(24.ssp, p.sub))
                 erroMapa?.let {
                     BasicText("Motivo: $it", Modifier.padding(top = 6.dp), style = texto(18.ssp, p.sub), maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    if (it.contains("bloqueou")) {
+                        // Atalho para a tela do Android onde a central costuma liberar a internet do app.
+                        Box(
+                            Modifier.padding(top = 14.dp).height(76.dp).clip(RoundedCornerShape(38.dp)).background(p.fill)
+                                .clickable {
+                                    val i = android.content.Intent(
+                                        android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                        android.net.Uri.parse("package:" + ctx.packageName),
+                                    ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    try { ctx.startActivity(i) } catch (_: Exception) { }
+                                }.padding(horizontal = 24.dp),
+                            contentAlignment = Alignment.Center,
+                        ) { BasicText("Liberar a internet do Dakar", style = texto(22.ssp, p.ink)) }
+                    }
                 }
             }
         }
@@ -328,12 +352,14 @@ private fun carregar(m: MapLibreMap, pronto: (Style) -> Unit) {
     m.setStyle(Style.Builder().fromUri(FonteMapa.ESTILO)) { pronto(it) }
 }
 
-private fun estiloVazio(p: Paleta) = """{"version":8,"sources":{},"layers":[{"id":"fundo","type":"background",""" +
-    """"paint":{"background-color":"#%06X"}}]}""".format(p.terra.toArgb() and 0xFFFFFF)
+/** Sem internet: mapa vazio e transparente (aparece só o degradê da tela). */
+@Suppress("UNUSED_PARAMETER")
+private fun estiloVazio(p: Paleta) =
+    """{"version":8,"sources":{},"layers":[{"id":"fundo","type":"background","paint":{"background-opacity":0}}]}"""
 
 private var cacheAjustado = false
 
-private fun criarMapa(ctx: Context, fundo: Int): MapView {
+private fun criarMapa(ctx: Context): MapView {
     MapLibre.getInstance(ctx)
     // Não depende da detecção de rede do MapLibre (em algumas centrais ela diz "sem conexão"
     // mesmo com internet, e aí o mapa nem tenta baixar): tenta sempre.
@@ -352,8 +378,9 @@ private fun criarMapa(ctx: Context, fundo: Int): MapView {
     // TextureView: o mapa se move e muda de tamanho junto com o resto da tela no modo de edição.
     // Escala 1,3: nomes de ruas e linhas maiores, para ler de relance na tela de 160 dpi da central.
     val escala = ctx.resources.displayMetrics.density * 1.3f
-    val opcoes = MapLibreMapOptions.createFromAttributes(ctx).textureMode(true).foregroundLoadColor(fundo)
-        .pixelRatio(escala)
+    // Superfície transparente: onde não há rua nem água aparece o degradê da tela inicial.
+    val opcoes = MapLibreMapOptions.createFromAttributes(ctx).textureMode(true).translucentTextureSurface(true)
+        .foregroundLoadColor(android.graphics.Color.TRANSPARENT).pixelRatio(escala)
     return MapView(ctx, opcoes).apply { onCreate(null) }
 }
 
@@ -374,7 +401,7 @@ private fun repintar(s: Style, p: Paleta) {
     for (l in s.layers) {
         try {
             when (l) {
-                is BackgroundLayer -> l.setProperties(PropertyFactory.backgroundColor(terra))
+                is BackgroundLayer -> l.setProperties(PropertyFactory.backgroundColor(terra), PropertyFactory.backgroundOpacity(0f))
                 is FillLayer -> when (l.sourceLayer) {
                     "water" -> l.setProperties(PropertyFactory.fillColor(agua), PropertyFactory.fillOutlineColor(agua))
                     else -> l.setProperties(oculto)

@@ -98,12 +98,18 @@ class MainActivity : ComponentActivity() {
      * dos Ajustes, também ao ligar a central e a cada toque no Início.
      */
     private fun talvezDividir() {
-        if (Dividir.pausado || tela.editando || tela.painel != Painel.NENHUM) return
         if (isInMultiWindowMode) {
-            // Já dividida: o Início trouxe a tela inicial para a direita. Põe o navegador de volta.
-            abrir.intentNavegador()?.let { Launchers.open(this, it) }
+            // Já dividida e a tela inicial apareceu do lado direito (o painel fica espremido à
+            // esquerda). Põe o navegador de volta; se não der, desfaz a divisão.
+            val nav = if (Dividir.pausado) null else abrir.intentNavegador()
+            if (nav == null || !Launchers.open(this, nav)) {
+                fecharPainel()
+            } else {
+                handler.postDelayed({ if (isResumed() && isInMultiWindowMode) fecharPainel() }, 2500)
+            }
             return
         }
+        if (Dividir.pausado || tela.editando || tela.painel != Painel.NENHUM) return
         // Abrir sozinho ao ligar a central (e a cada Início) só com a opção dos Ajustes.
         if (!tela.dividir) return
         if (Dividir.tentouHaPouco()) {
@@ -114,6 +120,20 @@ class MainActivity : ComponentActivity() {
         }
         val nav = abrir.intentNavegador()
         if (nav == null || !iniciarLado(nav)) Dividir.pausado = true
+    }
+
+    private fun isResumed() = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+
+    /** Desfaz a tela dividida: fecha a tarefa do painel ([LadoActivity]); a tela inicial ocupa tudo. */
+    private fun fecharPainel() {
+        try {
+            val am = getSystemService(android.app.ActivityManager::class.java)
+            for (t in am.appTasks) {
+                if (t.taskInfo.baseIntent.component?.className == LadoActivity::class.java.name) t.finishAndRemoveTask()
+            }
+        } catch (_: Exception) {
+            // Sem acesso às tarefas: fica como está.
+        }
     }
 
     /** Abre o painel na metade esquerda e, logo depois, [depois] na direita. */

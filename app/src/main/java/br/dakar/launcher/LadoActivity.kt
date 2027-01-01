@@ -30,6 +30,7 @@ import br.dakar.launcher.home.Painel
 import br.dakar.launcher.home.PainelApps
 import br.dakar.launcher.home.Tela
 import br.dakar.launcher.sistema.Dividir
+import br.dakar.launcher.ui.FundoDakar
 import br.dakar.launcher.ui.LocalPaleta
 import br.dakar.launcher.ui.paleta
 import br.dakar.launcher.widgets.Acoes
@@ -94,7 +95,8 @@ class LadoActivity : ComponentActivity() {
         val bordas = Bordas(esq = true, topo = true, dir = false, baixo = true)
         val hora = remember { Widgets.todos.first { it.tipo == "hora" } }
         val musica = remember { Widgets.todos.first { it.tipo == "spotify" } }
-        Column(Modifier.fillMaxSize().background(p.bg).padding(start = 24.dp, end = 16.dp, top = 36.dp)) {
+        FundoDakar()
+        Column(Modifier.fillMaxSize().padding(start = 24.dp, end = 16.dp, top = 36.dp)) {
             Box(Modifier.fillMaxWidth().height(170.dp)) {
                 hora.conteudo(Contexto(Pos("hora", "hora", 0, 0, 4, 2), tela.dados, acoes, bordas))
             }

@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import br.dakar.launcher.grade.Pos
 import br.dakar.launcher.ui.Icone
+import br.dakar.launcher.ui.FundoDakar
 import br.dakar.launcher.ui.LocalPaleta
 import br.dakar.launcher.ui.ssp
 import br.dakar.launcher.ui.texto
@@ -122,6 +123,7 @@ fun Home(tela: Tela, acoes: Acoes, abrir: Abrir) {
     }
 
     BoxWithConstraints(Modifier.fillMaxSize().background(p.bg)) {
+        FundoDakar()
         val geo = remember(maxWidth, maxHeight) { Geo(maxWidth, maxHeight) }
         val dens = LocalDensity.current
 

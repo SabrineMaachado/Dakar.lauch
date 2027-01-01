@@ -88,6 +88,9 @@ class DiagnosticoActivity : Activity() {
         actions.addView(button("Fechar", primary = true) { finish() })
         actions.addView(status)
         actions.addView(button("Testar a internet") { testarInternet() })
+        actions.addView(button("Configurações do Dakar") { detalhes(packageName) })
+        actions.addView(button("Configurações do Waze") { detalhes("com.waze") })
+        actions.addView(button("Configurações do Maps") { detalhes("com.google.android.apps.maps") })
         actions.addView(button("Usar este como tela inicial") {
             say("Pedindo à central…")
             Launchers.makeDefault(this) { say(it); refresh() }
@@ -134,6 +137,12 @@ class DiagnosticoActivity : Activity() {
                 info.addView(text(v, 24f, ink))
             }
         }
+    }
+
+    /** Tela do Android com as permissões e o uso de dados de um app. */
+    private fun detalhes(pkg: String) {
+        val i = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$pkg"))
+        if (!Launchers.open(this, i)) say("Não consegui abrir as configurações deste app.")
     }
 
     private fun say(msg: String) {

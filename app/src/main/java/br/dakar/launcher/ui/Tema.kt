@@ -26,6 +26,10 @@ data class Paleta(
     val via: Color,
     val via2: Color,
     val agua: Color,
+    /** Fundo em degradê: esquerda, direita e o brilho suave atrás do mapa e do relógio. */
+    val fundoEsq: Color = bg,
+    val fundoDir: Color = bg,
+    val brilho: Color = bg,
 )
 
 enum class Tom(val nome: String) { NEUTRO("Neutro"), AZUL("Azul"), GRAFITE("Grafite") }
@@ -38,9 +42,15 @@ fun paleta(escuro: Boolean, tom: Tom): Paleta = if (escuro) {
         terra = Color(0xFF11171B), via = Color(0xFF2C373E), via2 = Color(0xFF1C252A), agua = Color(0xFF0F222B),
     )
     when (tom) {
-        Tom.NEUTRO -> base
-        Tom.AZUL -> base.copy(bg = Color(0xFF0A1220), terra = Color(0xFF101B2C), via = Color(0xFF2A3A52), via2 = Color(0xFF1A283C), agua = Color(0xFF0C2740))
-        Tom.GRAFITE -> base.copy(bg = Color(0xFF17191B), terra = Color(0xFF1F2224), via = Color(0xFF3B4043), via2 = Color(0xFF292D30), agua = Color(0xFF1B2C33))
+        Tom.NEUTRO -> base.copy(fundoEsq = Color(0xFF07090C), fundoDir = Color(0xFF111B24), brilho = Color(0xFF1C3347))
+        Tom.AZUL -> base.copy(
+            bg = Color(0xFF0A1220), terra = Color(0xFF101B2C), via = Color(0xFF2A3A52), via2 = Color(0xFF1A283C), agua = Color(0xFF0C2740),
+            fundoEsq = Color(0xFF05080F), fundoDir = Color(0xFF0E1E36), brilho = Color(0xFF1A3D6A),
+        )
+        Tom.GRAFITE -> base.copy(
+            bg = Color(0xFF17191B), terra = Color(0xFF1F2224), via = Color(0xFF3B4043), via2 = Color(0xFF292D30), agua = Color(0xFF1B2C33),
+            fundoEsq = Color(0xFF111315), fundoDir = Color(0xFF1F2427), brilho = Color(0xFF34404A),
+        )
     }
 } else {
     val base = Paleta(
@@ -50,9 +60,15 @@ fun paleta(escuro: Boolean, tom: Tom): Paleta = if (escuro) {
         terra = Color(0xFFE4E9EA), via = Color(0xFFFFFFFF), via2 = Color(0xFFF4F6F7), agua = Color(0xFFCFDFE5),
     )
     when (tom) {
-        Tom.NEUTRO -> base
-        Tom.AZUL -> base.copy(bg = Color(0xFFE8EEF4), terra = Color(0xFFDDE5ED), agua = Color(0xFFC5D9E8))
-        Tom.GRAFITE -> base.copy(bg = Color(0xFFE6E6E4), terra = Color(0xFFDCDCD9), agua = Color(0xFFC8D3D6))
+        Tom.NEUTRO -> base.copy(fundoEsq = Color(0xFFF4F6F7), fundoDir = Color(0xFFE1E8EC), brilho = Color(0xFFCFE0EA))
+        Tom.AZUL -> base.copy(
+            bg = Color(0xFFE8EEF4), terra = Color(0xFFDDE5ED), agua = Color(0xFFC5D9E8),
+            fundoEsq = Color(0xFFF1F4F8), fundoDir = Color(0xFFD9E5F1), brilho = Color(0xFFC3D9EE),
+        )
+        Tom.GRAFITE -> base.copy(
+            bg = Color(0xFFE6E6E4), terra = Color(0xFFDCDCD9), agua = Color(0xFFC8D3D6),
+            fundoEsq = Color(0xFFEFEFED), fundoDir = Color(0xFFDDDEDC), brilho = Color(0xFFD0D5D8),
+        )
     }
 }
 
