@@ -16,7 +16,7 @@ a música (testada no carro).
 
 ### Instalar
 
-Copie **`dakar-etapa3-v9.apk`** para a raiz do pendrive e abra pelo gerenciador de arquivos
+Copie **`dakar-etapa3-v10.apk`** para a raiz do pendrive e abra pelo gerenciador de arquivos
 da central. Ele instala **por cima** (mesmo app, mesma chave), mantém o layout, as
 permissões e continua como tela inicial. Se o Windows salvar como `.apk.zip`, apague o
 `.zip` do nome. O arquivo é maior que o anterior (cerca de 15 MB) por causa do mapa.
@@ -58,6 +58,13 @@ permissões e continua como tela inicial. Se o Windows salvar como `.apk.zip`, a
 - **Painel da tela dividida:** casinha (tela inicial), todos os aplicativos, lápis (volta à
   tela inicial já no modo de edição) e ajustes (volta à tela inicial já nos Ajustes). Os ícones
   do sistema em cima do painel pedem cor escura.
+- **Trip A, B e C:** o botão Trip (no lugar do telefone, na barra de baixo) abre e fecha um
+  painel por cima da coluna da esquerda; o mapa continua à vista. Os três começam zerados e só
+  conta o que for tocado (um toque começa ou pausa). Segurar 3 segundos zera, com uma barra que
+  enche. Cada um mostra km (0 a 99.999,9; depois volta a zero), tempo andando, média e máxima.
+  A distância vem do GPS, ignorando o tremido de quando o carro está parado. Enquanto algum trip
+  conta, o Android mostra um aviso fixo na barra de notificações ("Dakar: contando"), e ele
+  continua contando mesmo com o Waze em tela cheia. Os totais ficam guardados só na central.
 - **Cores:** em Ajustes, "Tema e cor de fundo" tem 7 tons (Neutro, Azul, Grafite, Índigo,
   Petróleo, Verde e Vinho), mostrados como amostras do degradê.
 - **Apps à esquerda na tela dividida:** abrem dentro da janela do painel, mesmo os que já
@@ -102,6 +109,8 @@ O que sai da central:
 - **Mapa:** os pedidos de blocos ao OpenFreeMap (`tiles.openfreemap.org`). São os pedaços
   de mapa da área na tela; por eles dá para saber a região que aparece no mapa, como em
   qualquer app de mapa. Sem chave, sem conta, sem identificação.
+
+Os trips guardam só os totais (km, tempo, máxima), nunca a posição.
 
 A última música tocada (nome, artista e capa) fica guardada só na central, para aparecer ao
 ligar o carro.

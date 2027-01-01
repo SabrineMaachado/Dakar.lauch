@@ -273,6 +273,13 @@ fun Home(tela: Tela, acoes: Acoes, abrir: Abrir) {
             }
         }
 
+        // Trips por cima da coluna da esquerda (o mapa continua à vista).
+        if (tela.tripAberto && !tela.editando) {
+            Box(Modifier.zIndex(5f)) {
+                TripPainel(tela, geo.esq + geo.col * 4 - geo.vao / 2, geo.altura, geo.largura)
+            }
+        }
+
         // Dock ou barra de edição.
         Box(
             Modifier.align(Alignment.BottomCenter).padding(start = 24.dp, end = 24.dp, bottom = 10.dp)
@@ -325,7 +332,10 @@ private fun Dock(tela: Tela, abrir: Abrir) {
     val p = LocalPaleta.current
     Row(horizontalArrangement = Arrangement.spacedBy(44.dp), verticalAlignment = Alignment.CenterVertically) {
         BotaoIcone("music", "Spotify", p.sub, icon = 36.dp) { abrir.spotify() }
-        BotaoIcone("phone", "Telefone", p.sub, icon = 36.dp) { abrir.telefone() }
+        // Trip no lugar do telefone (o telefone continua em Todos os aplicativos).
+        Box(Modifier.clip(CircleShape).background(if (tela.tripAberto) p.fill else Color.Transparent)) {
+            BotaoIcone("trip", "Trip", if (tela.tripAberto) p.ink else p.sub, icon = 36.dp) { tela.tripAberto = !tela.tripAberto }
+        }
         BotaoIcone("grid", "Todos os aplicativos", p.sub, icon = 36.dp) { tela.painel = Painel.APPS }
         BotaoIcone("edit", "Editar widgets", p.sub, icon = 36.dp) { tela.entrarEdicao() }
         BotaoIcone("gear", "Ajustes", p.sub, icon = 36.dp) { tela.painel = Painel.AJUSTES }

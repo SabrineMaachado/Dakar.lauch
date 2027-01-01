@@ -85,6 +85,9 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         Notificacoes.aoConectar = { runOnUiThread { tela.dados.midia.atualizar() } }
         tela.dados.midia.atualizar()
+        // Trips: volta a contar os que estavam ligados (ao ligar a central, por exemplo).
+        br.dakar.launcher.dados.Trips.carregar(applicationContext)
+        br.dakar.launcher.dados.TripServico.atualizar(applicationContext)
         tela.dados.gps.iniciar()
     }
 
@@ -226,6 +229,7 @@ class MainActivity : ComponentActivity() {
         if (intent.hasCategory(Intent.CATEGORY_HOME)) {
             tela.painel = Painel.NENHUM
             tela.sairEdicao()
+            tela.tripAberto = false
         }
         acaoPedida(intent)
     }

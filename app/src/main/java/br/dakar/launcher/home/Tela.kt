@@ -28,6 +28,9 @@ class Tela(private val ctx: Context) {
     private val historico = ArrayList<List<Pos>>()
 
     var editando by mutableStateOf(false)
+
+    /** Painel dos trips aberto sobre a coluna da esquerda (botão Trip da dock). */
+    var tripAberto by mutableStateOf(false)
     // Na primeira vez, mostra a tela de permissões.
     var painel by mutableStateOf(if (prefs.getBoolean(Prefs.PERMISSOES_VISTAS, false)) Painel.NENHUM else Painel.PERMISSOES)
     var escuro by mutableStateOf(prefs.getBoolean(Prefs.TEMA_ESCURO, true))

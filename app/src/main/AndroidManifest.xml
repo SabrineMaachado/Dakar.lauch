@@ -13,6 +13,8 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Só para a previsão do tempo (Open-Meteo) e, na etapa 3, os blocos do mapa. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Trips: contam com o GPS mesmo com outro app em tela cheia (aviso fixo na barra). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 
     <application
         android:name=".App"
@@ -74,6 +76,10 @@
             android:configChanges="fontScale|keyboard|keyboardHidden|locale|mcc|mnc|navigation|orientation|screenLayout|screenSize|smallestScreenSize|uiMode|density"
             android:exported="false"
             android:screenOrientation="sensorLandscape" />
+        <!-- Conta os trips A, B e C enquanto algum estiver ligado. -->
+        <service
+            android:name=".dados.TripServico"
+            android:exported="false" />
         <!-- Acesso às notificações: o Android só entrega a música tocando a quem tem este serviço. -->
         <service
             android:name=".dados.Notificacoes"
