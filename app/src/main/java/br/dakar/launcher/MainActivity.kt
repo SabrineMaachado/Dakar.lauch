@@ -110,7 +110,14 @@ class MainActivity : ComponentActivity() {
                 nav == null -> fecharPainel()
                 // O app acabou de ser aberto ali e já sumiu: não insiste (evita abrir sem parar).
                 SystemClock.elapsedRealtime() - ultimoAoLado < 6000 -> desistirDoLado(nav)
-                else -> abrirAoLado(nav)
+                else -> {
+                    // Um app aberto pelo painel pode estar do lado esquerdo: traz o painel de volta.
+                    try {
+                        startActivity(Intent(this, LadoActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), Dividir.principal())
+                    } catch (_: Exception) {
+                    }
+                    handler.postDelayed({ abrirAoLado(nav) }, 300)
+                }
             }
             return
         }

@@ -53,7 +53,7 @@ class LadoActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         tela = Tela(applicationContext)
         tela.painel = Painel.NENHUM
-        val abrir = Abrir(this, tela)
+        val abrir = Abrir(this, tela).apply { abrirAEsquerda = true }
         val acoes = Acoes(
             abrirMaps = abrir::maps,
             abrirWaze = abrir::waze,

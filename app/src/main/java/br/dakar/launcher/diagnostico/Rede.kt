@@ -44,7 +44,7 @@ object Rede {
         val causa = generateSequence(e) { it.cause }.toList()
         return when {
             causa.any { it is SecurityException } || msg.contains("EPERM") || msg.contains("EACCES") ->
-                "a central bloqueou a internet deste app ($msg)"
+                "o Android não liberou a internet do Dakar depois da atualização. Reinicie a central ($msg)"
             causa.any { it is UnknownHostException } -> "endereço não encontrado, DNS ($msg)"
             causa.any { it is SSLHandshakeException || it is CertificateException } ->
                 "certificado de segurança recusado; confira a data e a hora da central ($msg)"
@@ -59,7 +59,7 @@ object Rede {
     /** Mesmo que [motivo], para a mensagem de erro em texto que o mapa devolve. */
     fun motivoTexto(msg: String): String = when {
         msg.contains("EPERM") || msg.contains("EACCES") || msg.contains("Permission denied") ->
-            "a central bloqueou a internet deste app"
+            "o Android não liberou a internet do Dakar depois da atualização. Reinicie a central (segure o botão de ligar e toque em Reiniciar)"
         msg.contains("resolve host", true) || msg.contains("UnknownHost") -> "endereço não encontrado (DNS)"
         msg.contains("SSL", true) || msg.contains("certificate", true) || msg.contains("CertPath") ->
             "certificado de segurança recusado; confira a data e a hora da central"

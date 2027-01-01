@@ -17,9 +17,30 @@ class Abrir(private val c: Context, private val tela: Tela) {
 
     private val emDivisao get() = (c as? Activity)?.isInMultiWindowMode == true
 
+    /**
+     * No painel da tela dividida: os apps (Spotify, telefone, todos os aplicativos) abrem do lado
+     * esquerdo, no lugar do painel, e o mapa da direita fica onde está.
+     */
+    var abrirAEsquerda = false
+
+    private fun abrirApp(i: Intent): Boolean {
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (abrirAEsquerda && emDivisao) {
+            try {
+                // Pelo contexto do app, não pela tela do painel: o Android 10 manda para o lado direito
+                // tudo o que é aberto a partir de uma tela do lado esquerdo.
+                c.applicationContext.startActivity(i, br.dakar.launcher.sistema.Dividir.principal())
+                return true
+            } catch (_: Exception) {
+                // Cai no jeito normal.
+            }
+        }
+        return Launchers.open(c, i)
+    }
+
     private fun pacote(pkg: String, nome: String) {
         val i = c.packageManager.getLaunchIntentForPackage(pkg)
-        if (i == null || !Launchers.open(c, i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))) tela.avisar("$nome não está instalado.")
+        if (i == null || !abrirApp(i)) tela.avisar("$nome não está instalado.")
     }
 
     fun maps() = navegacao(MAPS, "Google Maps")
@@ -41,6 +62,13 @@ class Abrir(private val c: Context, private val tela: Tela) {
             if (ini != null && ini(i)) return true
         }
         // Já dividida: abre do lado direito, no lugar do navegador.
+        if (emDivisao) {
+            try {
+                c.startActivity(i, br.dakar.launcher.sistema.Dividir.secundaria())
+                return true
+            } catch (_: Exception) {
+            }
+        }
         return Launchers.open(c, i)
     }
     fun spotify() = pacote(SPOTIFY, "Spotify")
@@ -57,9 +85,9 @@ class Abrir(private val c: Context, private val tela: Tela) {
     fun telefone() {
         for (pkg in listOf("com.nwd.android.phone", "com.android.dialer", "com.google.android.dialer")) {
             val i = c.packageManager.getLaunchIntentForPackage(pkg) ?: continue
-            if (Launchers.open(c, i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))) return
+            if (abrirApp(i)) return
         }
-        if (!Launchers.open(c, Intent(Intent.ACTION_DIAL).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))) tela.avisar("Não achei o app de telefone.")
+        if (!abrirApp(Intent(Intent.ACTION_DIAL))) tela.avisar("Não achei o app de telefone.")
     }
 
     /** Rota no Waze para um favorito ("home" ou "work"). */
@@ -87,7 +115,7 @@ class Abrir(private val c: Context, private val tela: Tela) {
     fun componente(pkg: String, cls: String) {
         val i = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setClassName(pkg, cls)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
-        if (!Launchers.open(c, i)) tela.avisar("Não consegui abrir este app.")
+        if (!abrirApp(i)) tela.avisar("Não consegui abrir este app.")
     }
 
     companion object {

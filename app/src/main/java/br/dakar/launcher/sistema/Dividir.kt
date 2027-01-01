@@ -67,11 +67,16 @@ object Dividir {
 
     @Synchronized fun passos(): String = passos.joinToString("\n").ifEmpty { "nenhum" }
 
+    /** Abre a tela do lado "principal" da divisão (o esquerdo, no lugar do painel). */
+    fun principal(): Bundle? = modo(MODO_DIVIDIDA_PRINCIPAL)
+
     /** Abre a tela do lado "secundário" da divisão (o direito, ao lado do painel). */
     fun secundaria(): Bundle? = modo(MODO_DIVIDIDA_SECUNDARIA)
 
     private fun modo(m: Int): Bundle? = try {
-        val o = ActivityOptions.makeBasic()
+        // Dizer a tela (a principal) faz o Android respeitar o lado pedido: sem isso, um app aberto
+        // a partir do lado esquerdo sempre vai para o direito.
+        val o = ActivityOptions.makeBasic().setLaunchDisplayId(android.view.Display.DEFAULT_DISPLAY)
         ActivityOptions::class.java.getMethod("setLaunchWindowingMode", Int::class.javaPrimitiveType).invoke(o, m)
         o.toBundle()
     } catch (_: Throwable) {

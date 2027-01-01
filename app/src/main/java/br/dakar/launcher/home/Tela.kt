@@ -32,7 +32,7 @@ class Tela(private val ctx: Context) {
     var painel by mutableStateOf(if (prefs.getBoolean(Prefs.PERMISSOES_VISTAS, false)) Painel.NENHUM else Painel.PERMISSOES)
     var escuro by mutableStateOf(prefs.getBoolean(Prefs.TEMA_ESCURO, true))
         private set
-    var tom by mutableStateOf(Tom.entries.getOrElse(prefs.getInt(Prefs.TOM, 0)) { Tom.NEUTRO })
+    var tom by mutableStateOf(Tom.entries.getOrElse(prefs.getInt(Prefs.TOM, Tom.AZUL.ordinal)) { Tom.AZUL })
         private set
     var navegador by mutableStateOf(prefs.getString(Prefs.NAVEGADOR, "maps") ?: "maps")
         private set

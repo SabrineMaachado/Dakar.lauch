@@ -283,20 +283,6 @@ internal fun Mapa(c: Contexto) {
                 BasicText("Mapa sem internet", style = texto(24.ssp, p.sub))
                 erroMapa?.let {
                     BasicText("Motivo: $it", Modifier.padding(top = 6.dp), style = texto(18.ssp, p.sub), maxLines = 3, overflow = TextOverflow.Ellipsis)
-                    if (it.contains("bloqueou")) {
-                        // Atalho para a tela do Android onde a central costuma liberar a internet do app.
-                        Box(
-                            Modifier.padding(top = 14.dp).height(76.dp).clip(RoundedCornerShape(38.dp)).background(p.fill)
-                                .clickable {
-                                    val i = android.content.Intent(
-                                        android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                        android.net.Uri.parse("package:" + ctx.packageName),
-                                    ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                                    try { ctx.startActivity(i) } catch (_: Exception) { }
-                                }.padding(horizontal = 24.dp),
-                            contentAlignment = Alignment.Center,
-                        ) { BasicText("Liberar a internet do Dakar", style = texto(22.ssp, p.ink)) }
-                    }
                 }
             }
         }

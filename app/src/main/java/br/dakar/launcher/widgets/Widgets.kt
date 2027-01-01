@@ -221,7 +221,11 @@ private fun Spotify(c: Contexto) {
             else -> m.titulo.ifEmpty { "Sem título" } to m.artista
         }
         val capa: @Composable () -> Unit = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // Tocar na capa ou no nome abre o Spotify (para escolher outra playlist).
+            Row(
+                Modifier.clip(RoundedCornerShape(16.dp)).clickable(enabled = m.liberado) { c.acoes.abrirSpotify() },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Capa(if (m.temSessao) m.capa else null, if (compacto) 64.dp else 92.dp)
                 Column(Modifier.padding(start = 22.dp)) {
                     T(titulo, if (compacto) 25 else 28, p.ink)
