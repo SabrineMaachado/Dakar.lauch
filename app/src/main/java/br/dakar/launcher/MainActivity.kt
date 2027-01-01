@@ -56,7 +56,9 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(Unit) {
                 while (true) {
                     val pos = tela.dados.gps.posicao()
-                    if (pos != null && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                    if (pos == null) {
+                        if (tela.dados.clima.tempo == null) tela.dados.clima.erro = "esperando a primeira posição do GPS"
+                    } else if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
                         tela.dados.clima.talvezAtualizar(pos.first, pos.second)
                     }
                     delay(60_000)
@@ -92,15 +94,18 @@ class MainActivity : ComponentActivity() {
 
     /**
      * Modo "navegação ao lado": o painel do Dakar ([LadoActivity]) na metade esquerda e o Waze
-     * ou o Maps na direita, no lugar do mapa. Acontece ao ligar a central e a cada toque no Início.
+     * ou o Maps na direita, no lugar do mapa. Os botões Waze/Maps sempre abrem assim; com a opção
+     * dos Ajustes, também ao ligar a central e a cada toque no Início.
      */
     private fun talvezDividir() {
-        if (!tela.dividir || Dividir.pausado || tela.editando || tela.painel != Painel.NENHUM) return
+        if (Dividir.pausado || tela.editando || tela.painel != Painel.NENHUM) return
         if (isInMultiWindowMode) {
             // Já dividida: o Início trouxe a tela inicial para a direita. Põe o navegador de volta.
             abrir.intentNavegador()?.let { Launchers.open(this, it) }
             return
         }
+        // Abrir sozinho ao ligar a central (e a cada Início) só com a opção dos Ajustes.
+        if (!tela.dividir) return
         if (Dividir.tentouHaPouco()) {
             // Pediu há pouco e a tela não dividiu: a central não aceita. Não insiste.
             Dividir.pausado = true

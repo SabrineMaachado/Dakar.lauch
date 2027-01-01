@@ -132,14 +132,14 @@ fun BotaoIcone(
 }
 
 @Composable
-private fun T(s: String, tamanho: Int, cor: Color, leve: Boolean = false, espaco: Float = 0f, modifier: Modifier = Modifier) {
+private fun T(s: String, tamanho: Int, cor: Color, leve: Boolean = false, espaco: Float = 0f, modifier: Modifier = Modifier, linhas: Int = 1) {
     BasicText(
         s,
         modifier,
         style = texto(tamanho.ssp, cor, leve, if (espaco != 0f) espaco.ssp else androidx.compose.ui.unit.TextUnit.Unspecified),
-        maxLines = 1,
+        maxLines = linhas,
         overflow = TextOverflow.Ellipsis,
-        softWrap = false,
+        softWrap = linhas > 1,
     )
 }
 
@@ -333,7 +333,9 @@ private fun Previsao(c: Contexto) {
     if (tempo == null || tempo.dias.isEmpty()) {
         Column(Modifier.fillMaxSize().padding(horizontal = 28.dp), verticalArrangement = Arrangement.Center) {
             T("Sem previsão ainda", 24, p.ink)
-            T("Precisa de internet e GPS", 20, p.sub, modifier = Modifier.padding(top = 6.dp))
+            val erro = c.dados.clima.erro
+            T(if (erro == null) "Precisa de internet e GPS" else "Motivo: $erro", 20, p.sub,
+                modifier = Modifier.padding(top = 6.dp), linhas = 3)
         }
         return
     }

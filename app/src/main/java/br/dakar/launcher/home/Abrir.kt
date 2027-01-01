@@ -31,12 +31,12 @@ class Abrir(private val c: Context, private val tela: Tela) {
     }
 
     /**
-     * Abre um app de navegação. Com "ao lado" ligado nos Ajustes, divide a tela: painel do
-     * Dakar à esquerda e o navegador à direita. Se a central não aceitar, abre em tela cheia.
+     * Abre um app de navegação (ou uma rota) na janela da direita: divide a tela com o painel do
+     * Dakar à esquerda. Se a central não aceitar, abre em tela cheia.
      */
     private fun lancar(i: Intent): Boolean {
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        if (tela.dividir && !emDivisao) {
+        if (!emDivisao) {
             val ini = iniciarLado
             if (ini != null && ini(i)) return true
         }

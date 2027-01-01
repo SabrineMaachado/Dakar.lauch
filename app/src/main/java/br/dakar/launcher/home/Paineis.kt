@@ -150,10 +150,10 @@ fun PainelAjustes(tela: Tela, abrir: Abrir) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         for (t in Tom.entries) Pilula(t.nome, destaque = tela.tom == t) { tela.mudarTom(t) }
                     }
-                    Rotulo("Navegação (Waze e Maps)")
+                    Rotulo("Ao ligar a central")
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Pilula("Tela cheia", destaque = !tela.dividir) { tela.mudarDividir(false) }
-                        Pilula("Ao lado", destaque = tela.dividir) { tela.mudarDividir(true) }
+                        Pilula("Só o Dakar", destaque = !tela.dividir) { tela.mudarDividir(false) }
+                        Pilula("Dakar + navegador", destaque = tela.dividir) { tela.mudarDividir(true) }
                     }
                     Rotulo("Widgets")
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

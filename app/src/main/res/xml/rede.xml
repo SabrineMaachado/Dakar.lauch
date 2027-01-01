@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Certificados de segurança.
+     Tudo continua como o Android faz (certificados do sistema). Para os dois únicos sites que
+     o Dakar usa, acrescenta as raízes oficiais que eles usam (Let's Encrypt e Google), caso a
+     central tenha uma lista de certificados antiga ou incompleta. Não desliga nenhuma checagem. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+    <domain-config>
+        <domain includeSubdomains="false">tiles.openfreemap.org</domain>
+        <domain includeSubdomains="false">api.open-meteo.com</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/raiz_isrg_root_x1" />
+            <certificates src="@raw/raiz_isrg_root_x2" />
+            <certificates src="@raw/raiz_gts_root_r1" />
+            <certificates src="@raw/raiz_gts_root_r4" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>

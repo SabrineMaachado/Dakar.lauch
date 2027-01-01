@@ -5,6 +5,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -44,6 +45,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import br.dakar.launcher.diagnostico.Rede
 import br.dakar.launcher.ui.Icone
 import br.dakar.launcher.ui.LocalPaleta
 import br.dakar.launcher.ui.Paleta
@@ -98,6 +100,7 @@ internal fun Mapa(c: Contexto) {
     var mapa by remember { mutableStateOf<MapLibreMap?>(null) }
     var estilo by remember { mutableStateOf<Style?>(null) }
     var semInternet by remember { mutableStateOf(false) }
+    var erroMapa by remember { mutableStateOf<String?>(null) }
     var seguir by remember { mutableStateOf(true) }
     var toque by remember { mutableLongStateOf(0L) }
     var destino by remember { mutableStateOf<LatLng?>(null) }
@@ -162,12 +165,14 @@ internal fun Mapa(c: Contexto) {
                 }
                 true
             }
-            mapView.addOnDidFailLoadingMapListener {
+            mapView.addOnDidFailLoadingMapListener { msg ->
+                erroMapa = Rede.motivoTexto(msg ?: "")
+                Rede.erroMapa = erroMapa
                 // Sem internet (e sem o estilo guardado): fundo liso na cor do tema; tenta de novo depois.
                 semInternet = true
                 estilo = null
             }
-            carregar(m) { estilo = it; semInternet = false }
+            carregar(m) { estilo = it; semInternet = false; erroMapa = null; Rede.erroMapa = null }
             mapa = m
         }
         onDispose { }
@@ -264,8 +269,11 @@ internal fun Mapa(c: Contexto) {
         )
 
         if (semInternet) {
-            Row(Modifier.padding(start = esq, top = topo).height(76.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.padding(start = esq, top = topo + 20.dp, end = 220.dp)) {
                 BasicText("Mapa sem internet", style = texto(24.ssp, p.sub))
+                erroMapa?.let {
+                    BasicText("Motivo: $it", Modifier.padding(top = 6.dp), style = texto(18.ssp, p.sub), maxLines = 3, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
 
@@ -327,6 +335,9 @@ private var cacheAjustado = false
 
 private fun criarMapa(ctx: Context, fundo: Int): MapView {
     MapLibre.getInstance(ctx)
+    // Não depende da detecção de rede do MapLibre (em algumas centrais ela diz "sem conexão"
+    // mesmo com internet, e aí o mapa nem tenta baixar): tenta sempre.
+    MapLibre.setConnected(true)
     if (!cacheAjustado) {
         cacheAjustado = true
         // Guarda até 200 MB do mapa já visto: as ruas de sempre aparecem mesmo sem internet.

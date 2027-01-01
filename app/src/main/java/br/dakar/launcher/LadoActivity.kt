@@ -70,7 +70,9 @@ class LadoActivity : ComponentActivity() {
             LaunchedEffect(Unit) {
                 while (true) {
                     val pos = tela.dados.gps.posicao()
-                    if (pos != null && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                    if (pos == null) {
+                        if (tela.dados.clima.tempo == null) tela.dados.clima.erro = "esperando a primeira posição do GPS"
+                    } else if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
                         tela.dados.clima.talvezAtualizar(pos.first, pos.second)
                     }
                     delay(60_000)
@@ -116,12 +118,13 @@ class LadoActivity : ComponentActivity() {
         Dividir.pausado = true
         val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(packageName)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        // Fecha a tarefa do painel de uma vez: sem ela a divisão acaba na hora (não espera a tela pausar).
+        finishAndRemoveTask()
         try {
             startActivity(home, Dividir.telaCheia())
         } catch (_: Exception) {
             startActivity(home)
         }
-        finish()
     }
 
     override fun onStart() {

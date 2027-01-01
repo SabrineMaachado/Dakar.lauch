@@ -19,6 +19,7 @@
         android:allowBackup="false"
         android:icon="@mipmap/ic_app"
         android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/rede"
         android:resizeableActivity="true"
         android:supportsRtl="false"
         android:theme="@style/Tema"

@@ -31,6 +31,7 @@ class DiagnosticoActivity : Activity() {
     private lateinit var probe: Probe
     private lateinit var status: TextView
     private lateinit var info: LinearLayout
+    private var internet: List<Pair<String, String>>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -86,6 +87,7 @@ class DiagnosticoActivity : Activity() {
         status = text("", 22f, ink).apply { setPadding(0, 0, 0, dp(16)) }
         actions.addView(button("Fechar", primary = true) { finish() })
         actions.addView(status)
+        actions.addView(button("Testar a internet") { testarInternet() })
         actions.addView(button("Usar este como tela inicial") {
             say("Pedindo à central…")
             Launchers.makeDefault(this) { say(it); refresh() }
@@ -102,7 +104,24 @@ class DiagnosticoActivity : Activity() {
     }
 
     private fun sections(): List<Probe.Section> =
-        probe.sections().toMutableList().apply { add(2, Probe.Section("Aberturas da tela inicial", Aberturas.rows(this@DiagnosticoActivity))) }
+        probe.sections().toMutableList().apply {
+            add(2, Probe.Section("Aberturas da tela inicial", Aberturas.rows(this@DiagnosticoActivity)))
+            internet?.let { add(0, Probe.Section("Teste de internet", it)) }
+        }
+
+    /** Testa a internet deste app (mapa, clima) e mostra o resultado no topo da lista. */
+    private fun testarInternet() {
+        say("Testando a internet… (até 30 segundos)")
+        Thread {
+            val r = Rede.testar(applicationContext)
+            runOnUiThread {
+                internet = r
+                say("Teste pronto: veja no topo da lista. Tire uma foto e me mande.")
+                refresh()
+                (info.parent as? ScrollView)?.scrollTo(0, 0)
+            }
+        }.start()
+    }
 
     private fun refresh() {
         if (!::info.isInitialized) return

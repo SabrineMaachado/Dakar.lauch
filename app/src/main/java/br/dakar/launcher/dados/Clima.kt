@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import br.dakar.launcher.diagnostico.Rede
 import br.dakar.launcher.sistema.Prefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -32,6 +33,9 @@ class Clima(ctx: Context) {
     })
         private set
 
+    /** Por que a última consulta falhou (null se deu certo). Aparece no widget de previsão. */
+    var erro by mutableStateOf<String?>(null)
+
     private var ultimaTentativa = 0L
 
     /** Baixa de novo se o último resultado tiver mais de 30 minutos (tentando no máximo a cada 2). */
@@ -42,23 +46,38 @@ class Clima(ctx: Context) {
         if (agora - ultimaTentativa < NOVA_TENTATIVA_MS) return
         ultimaTentativa = agora
         val json = withContext(Dispatchers.IO) { baixar(url(lat, lon)) } ?: return
-        val t = try { ler(json, agora) } catch (_: Exception) { return }
+        val t = try { ler(json, agora) } catch (e: Exception) { anotar("resposta do clima ilegível (${e.javaClass.simpleName})"); return }
         tempo = t
         prefs.edit().putString(Prefs.CLIMA, JSONObject().put("json", json).put("hora", agora).toString()).apply()
     }
 
-    private fun baixar(endereco: String): String? = try {
-        val c = URL(endereco).openConnection() as HttpURLConnection
-        c.connectTimeout = 10_000
-        c.readTimeout = 10_000
-        c.setRequestProperty("User-Agent", "DakarLauncher")
-        try {
-            if (c.responseCode == 200) c.inputStream.bufferedReader().use { it.readText() } else null
-        } finally {
-            c.disconnect()
+    private fun baixar(endereco: String): String? {
+        val motivo: String = try {
+            val c = URL(endereco).openConnection() as HttpURLConnection
+            c.connectTimeout = 10_000
+            c.readTimeout = 10_000
+            c.setRequestProperty("User-Agent", "DakarLauncher")
+            try {
+                val code = c.responseCode
+                if (code == 200) {
+                    val texto = c.inputStream.bufferedReader().use { it.readText() }
+                    anotar(null)
+                    return texto
+                }
+                "o serviço do clima respondeu $code"
+            } finally {
+                c.disconnect()
+            }
+        } catch (e: Exception) {
+            Rede.motivo(e)
         }
-    } catch (_: Exception) {
-        null
+        anotar(motivo)
+        return null
+    }
+
+    private fun anotar(motivo: String?) {
+        Rede.erroClima = motivo
+        erro = motivo
     }
 
     companion object {
