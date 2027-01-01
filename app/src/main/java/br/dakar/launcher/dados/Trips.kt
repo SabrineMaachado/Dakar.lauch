@@ -122,6 +122,12 @@ object Trips {
 
     val algumAtivo get() = lista.any { it.ativo }
 
+    /** A contagem pelo GPS precisa rodar: um trip ligado ou a manutenção ligada. */
+    fun precisaContar(c: Context): Boolean {
+        carregar(c); Manutencao.carregar(c)
+        return algumAtivo || Manutencao.ligada
+    }
+
     /** Um toque: começa a contar (ou pausa, se já está contando). */
     fun alternar(c: Context, i: Int) {
         carregar(c)
@@ -146,7 +152,8 @@ object Trips {
      * parado, posições imprecisas e saltos impossíveis.
      */
     fun novaPosicao(c: Context, l: Location) {
-        if (!algumAtivo) { ultimo = null; return }
+        // Conta se algum trip está ligado ou se a manutenção está ligada.
+        if (!algumAtivo && !Manutencao.ligada) { ultimo = null; return }
         if (l.hasAccuracy() && l.accuracy > 30f) return
         val a = ultimo
         if (a == null) { ultimo = l; return }
@@ -171,8 +178,9 @@ object Trips {
             if (m >= LIMITE_M) m -= LIMITE_M
             lista[i] = t.copy(metros = m, segundos = t.segundos + dt.toLong().coerceAtLeast(1), maxKmh = max(t.maxKmh, kmh))
         }
+        Manutencao.somar(d)
         ultimo = l
-        if (SystemClock.elapsedRealtime() - ultimoSalvo > 5_000) salvar(c)
+        if (SystemClock.elapsedRealtime() - ultimoSalvo > 5_000) { salvar(c); Manutencao.salvar(c) }
     }
 
     private val km1 = DecimalFormat("#,##0.0", DecimalFormatSymbols(Locale("pt", "BR")))
@@ -191,6 +199,8 @@ object Trips {
     }
 
     fun textoVel(kmh: Double) = km0.format(kmh) + " km/h"
+
+    fun textoKmInteiro(km: Double) = km0.format(km) + " km"
 
     fun textoLitros(l: Double) = km1.format(l) + " L"
 

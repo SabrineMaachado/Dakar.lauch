@@ -29,6 +29,7 @@ class TripServico : Service(), LocationListener {
     override fun onCreate() {
         super.onCreate()
         Trips.carregar(this)
+        Manutencao.carregar(this)
         startForeground(ID, aviso())
         try {
             lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, this, Looper.getMainLooper())
@@ -38,7 +39,7 @@ class TripServico : Service(), LocationListener {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (!Trips.algumAtivo) stopSelf()
+        if (!Trips.precisaContar(this)) stopSelf()
         else getSystemService(NotificationManager::class.java).notify(ID, aviso())
         return START_STICKY
     }
@@ -46,12 +47,13 @@ class TripServico : Service(), LocationListener {
     override fun onDestroy() {
         try { lm.removeUpdates(this) } catch (_: Exception) { }
         Trips.salvar(this)
+        Manutencao.salvar(this)
         super.onDestroy()
     }
 
     override fun onLocationChanged(l: Location) {
         Trips.novaPosicao(this, l)
-        if (!Trips.algumAtivo) stopSelf()
+        if (!Trips.precisaContar(this)) stopSelf()
     }
 
     @Deprecated("Exigido no Android 10")
@@ -61,36 +63,39 @@ class TripServico : Service(), LocationListener {
 
     private fun aviso(): Notification {
         val nm = getSystemService(NotificationManager::class.java)
+        nm.deleteNotificationChannel("trip") // canal antigo (versões até a 13)
         if (nm.getNotificationChannel(CANAL) == null) {
+            // Importância mínima: fica recolhido embaixo das notificações, sem ícone na barra.
             nm.createNotificationChannel(
-                NotificationChannel(CANAL, "Trip", NotificationManager.IMPORTANCE_LOW).apply {
-                    description = "Aviso enquanto um trip está contando"
+                NotificationChannel(CANAL, "Contagem de km", NotificationManager.IMPORTANCE_MIN).apply {
+                    description = "Trips e lembretes de manutenção contando pelo GPS"
                     setShowBadge(false)
                 }
             )
         }
-        val quais = Trips.lista.indices.filter { Trips.lista[it].ativo }.joinToString(", ") { "Trip " + Trips.nomes[it] }
+        val trips = Trips.lista.indices.filter { Trips.lista[it].ativo }.joinToString(", ") { "trip " + Trips.nomes[it] }
+        val quais = listOfNotNull(trips.ifEmpty { null }, if (Manutencao.ligada) "manutenção" else null).joinToString(" e ")
         val abrir = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), 0,
         )
         return Notification.Builder(this, CANAL)
             .setSmallIcon(R.drawable.ic_trip)
-            .setContentTitle("Dakar: contando")
-            .setContentText(quais.ifEmpty { "Trip" })
+            .setContentTitle("Dakar: contando km")
+            .setContentText(quais.ifEmpty { "trip" })
             .setOngoing(true)
             .setContentIntent(abrir)
             .build()
     }
 
     companion object {
-        private const val CANAL = "trip"
+        private const val CANAL = "contagem"
         private const val ID = 7
 
         /** Liga o serviço se algum trip está contando; senão, desliga. */
         fun atualizar(c: Context) {
             val i = Intent(c, TripServico::class.java)
             try {
-                if (Trips.algumAtivo) c.startService(i) else c.stopService(i)
+                if (Trips.precisaContar(c)) c.startService(i) else c.stopService(i)
             } catch (_: Exception) {
             }
         }

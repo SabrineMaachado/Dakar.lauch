@@ -144,6 +144,9 @@ class LadoActivity : ComponentActivity() {
                 br.dakar.launcher.widgets.BotaoApp(Abrir.SPOTIFY, "music", "Spotify", p.sub, tamanho = 68.dp, icon = 32.dp) { abrir.spotify() }
                 Box(Modifier.clip(CircleShape).background(if (tela.tripAberto) p.fill else Color.Transparent)) {
                     BotaoIcone("trip", "Trip", if (tela.tripAberto) p.ink else p.sub, tamanho = 68.dp, icon = 32.dp) { tela.tripAberto = !tela.tripAberto }
+                    if (br.dakar.launcher.dados.Manutencao.algumPerto) {
+                        Box(Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 12.dp).size(10.dp).clip(CircleShape).background(p.ink))
+                    }
                 }
                 BotaoIcone("grid", "Todos os aplicativos", p.sub, tamanho = 68.dp, icon = 32.dp) { tela.painel = Painel.APPS }
                 // Editar e Ajustes precisam da tela inteira: voltam à tela inicial já abrindo cada um.

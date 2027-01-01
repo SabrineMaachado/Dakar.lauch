@@ -87,8 +87,21 @@ class MainActivity : ComponentActivity() {
         tela.dados.midia.atualizar()
         // Trips: volta a contar os que estavam ligados (ao ligar a central, por exemplo).
         br.dakar.launcher.dados.Trips.carregar(applicationContext)
+        br.dakar.launcher.dados.Manutencao.carregar(applicationContext)
         br.dakar.launcher.dados.TripServico.atualizar(applicationContext)
+        avisoManutencao()
         tela.dados.gps.iniciar()
+    }
+
+    /** Manutenção vencida: um aviso rápido, no máximo uma vez por dia. */
+    private fun avisoManutencao() {
+        val avisos = br.dakar.launcher.dados.Manutencao.avisos()
+        if (avisos.isEmpty()) return
+        val prefs = getSharedPreferences(br.dakar.launcher.sistema.Prefs.ARQUIVO, MODE_PRIVATE)
+        val hoje = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(java.util.Date())
+        if (prefs.getString("manut_avisado", "") == hoje) return
+        prefs.edit().putString("manut_avisado", hoje).apply()
+        handler.postDelayed({ tela.avisar(avisos.joinToString("  ·  ")) }, 3000)
     }
 
     override fun onResume() {

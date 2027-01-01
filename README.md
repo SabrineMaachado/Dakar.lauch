@@ -16,7 +16,7 @@ a música (testada no carro).
 
 ### Instalar
 
-Copie **`dakar-etapa3-v13.apk`** para a raiz do pendrive e abra pelo gerenciador de arquivos
+Copie **`dakar-etapa3-v14.apk`** para a raiz do pendrive e abra pelo gerenciador de arquivos
 da central. Ele instala **por cima** (mesmo app, mesma chave), mantém o layout, as
 permissões e continua como tela inicial. Se o Windows salvar como `.apk.zip`, apague o
 `.zip` do nome. O arquivo é maior que o anterior (cerca de 15 MB) por causa do mapa.
@@ -70,6 +70,14 @@ permissões e continua como tela inicial. Se o Windows salvar como `.apk.zip`, a
   trip C também limpa os litros. Rotina: no posto, digite os litros, veja a média e zere o C.
   O botão de lista ao lado abre o **histórico de consumo**: média geral e os abastecimentos
   (data, km, litros e km/L). Corrigir os litros antes de zerar atualiza o mesmo abastecimento.
+- **Manutenção:** aba "Manutenção" no painel do Trip, com três itens separados: óleo e filtro
+  de óleo, filtro de ar e filtro de combustível. Cada um mostra quanto falta, uma barra e o
+  intervalo. Toque no item para escolher o intervalo (5.000 a 30.000 km ou outro valor), informar
+  quantos km já rodou desde a última troca e, no óleo, um prazo de 6 ou 12 meses. Segure 3 s =
+  "troquei" (volta a zero). Faltando 500 km (ou 15 dias), aparece um pontinho no botão Trip;
+  vencido, um aviso rápido ao ligar a central (uma vez por dia). Os km vêm do GPS, contando
+  sempre que o carro anda (aviso "Dakar: contando km" recolhido nas notificações). O botão
+  "Lembretes ligados" desliga tudo.
 - **Ícone do Spotify:** o botão de música usa o ícone do próprio app Spotify instalado na
   central (o mesmo da lista de aplicativos); sem o Spotify, volta a nota musical.
 - **Mapa parado, processador livre:** a câmera só se mexe quando o carro anda ou vira; parado,

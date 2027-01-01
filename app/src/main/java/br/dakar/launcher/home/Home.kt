@@ -336,6 +336,10 @@ private fun Dock(tela: Tela, abrir: Abrir) {
         // Trip no lugar do telefone (o telefone continua em Todos os aplicativos).
         Box(Modifier.clip(CircleShape).background(if (tela.tripAberto) p.fill else Color.Transparent)) {
             BotaoIcone("trip", "Trip", if (tela.tripAberto) p.ink else p.sub, icon = 36.dp) { tela.tripAberto = !tela.tripAberto }
+            // Pontinho: alguma manutenção perto de vencer (ou vencida).
+            if (br.dakar.launcher.dados.Manutencao.algumPerto) {
+                Box(Modifier.align(Alignment.TopEnd).padding(top = 14.dp, end = 14.dp).size(10.dp).clip(CircleShape).background(p.ink))
+            }
         }
         BotaoIcone("grid", "Todos os aplicativos", p.sub, icon = 36.dp) { tela.painel = Painel.APPS }
         BotaoIcone("edit", "Editar widgets", p.sub, icon = 36.dp) { tela.entrarEdicao() }
