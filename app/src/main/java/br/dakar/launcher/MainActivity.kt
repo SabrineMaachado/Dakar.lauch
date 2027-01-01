@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -99,13 +100,17 @@ class MainActivity : ComponentActivity() {
      */
     private fun talvezDividir() {
         if (isInMultiWindowMode) {
-            // Já dividida e a tela inicial apareceu do lado direito (o painel fica espremido à
-            // esquerda). Põe o navegador de volta; se não der, desfaz a divisão.
+            // Já dividida e a tela inicial apareceu do lado direito. Põe o navegador de volta;
+            // se não der, desfaz a divisão.
+            Dividir.anotar("tela inicial apareceu ao lado do painel")
             val nav = if (Dividir.pausado) null else abrir.intentNavegador()
-            if (nav == null || !Launchers.open(this, nav)) {
-                fecharPainel()
-            } else {
-                handler.postDelayed({ if (isResumed() && isInMultiWindowMode) fecharPainel() }, 2500)
+            when {
+                // Acabou de abrir o painel: quem põe o navegador à direita é o iniciarLado.
+                SystemClock.elapsedRealtime() - inicioLado < 5000 -> Unit
+                nav == null -> fecharPainel()
+                // O app acabou de ser aberto ali e já sumiu: não insiste (evita abrir sem parar).
+                SystemClock.elapsedRealtime() - ultimoAoLado < 6000 -> desistirDoLado(nav)
+                else -> abrirAoLado(nav)
             }
             return
         }
@@ -124,8 +129,51 @@ class MainActivity : ComponentActivity() {
 
     private fun isResumed() = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
 
+    private var verificacao: Runnable? = null
+    private var ultimoAoLado = 0L
+    private var inicioLado = 0L
+
+    /**
+     * Põe [i] (o navegador ou uma rota) explicitamente do lado direito da divisão. Alguns apps,
+     * como o Maps, às vezes não aparecem ali; se em 6 segundos a tela inicial ainda estiver à
+     * vista ao lado do painel, desfaz a divisão e abre o app em tela cheia.
+     */
+    private fun abrirAoLado(i: Intent) {
+        val nome = nomeDe(i)
+        ultimoAoLado = SystemClock.elapsedRealtime()
+        val ok = try {
+            startActivity(i, Dividir.secundaria())
+            true
+        } catch (_: Exception) {
+            Launchers.open(this, i)
+        }
+        Dividir.anotar(if (ok) "pediu $nome à direita" else "não conseguiu abrir $nome")
+        verificacao?.let { handler.removeCallbacks(it) }
+        val r = Runnable {
+            if (isResumed() && isInMultiWindowMode) desistirDoLado(i) else Dividir.anotar("$nome está à direita")
+        }
+        verificacao = r
+        handler.postDelayed(r, 6000)
+    }
+
+    /** O app não ficou do lado direito: desfaz a divisão e abre em tela cheia, uma vez só. */
+    private fun desistirDoLado(i: Intent) {
+        verificacao?.let { handler.removeCallbacks(it) }
+        verificacao = null
+        Dividir.anotar("${nomeDe(i)} não ficou à direita: tela cheia")
+        Dividir.pausado = true
+        fecharPainel()
+        tela.avisar("Este app não abriu ao lado; abrindo em tela cheia.")
+        handler.postDelayed({
+            try { startActivity(i, Dividir.telaCheia()) } catch (_: Exception) { Launchers.open(this, i) }
+        }, 800)
+    }
+
+    private fun nomeDe(i: Intent) = i.component?.packageName ?: i.`package` ?: "app"
+
     /** Desfaz a tela dividida: fecha a tarefa do painel ([LadoActivity]); a tela inicial ocupa tudo. */
     private fun fecharPainel() {
+        Dividir.anotar("painel fechado (divisão desfeita)")
         try {
             val am = getSystemService(android.app.ActivityManager::class.java)
             for (t in am.appTasks) {
@@ -143,7 +191,9 @@ class MainActivity : ComponentActivity() {
         Dividir.tentouAgora()
         return try {
             startActivity(Intent(this, LadoActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), opcoes)
-            handler.postDelayed({ Launchers.open(this, depois) }, 700)
+            inicioLado = SystemClock.elapsedRealtime()
+            Dividir.anotar("painel aberto à esquerda")
+            handler.postDelayed({ abrirAoLado(depois) }, 700)
             true
         } catch (_: Exception) {
             false

@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 
 /**
  * Fundo da tela inicial: degradê da esquerda (quase preto) para a direita (o tom escolhido),
@@ -19,7 +20,15 @@ fun FundoDakar(modifier: Modifier = Modifier) {
     Canvas(modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
-        drawRect(Brush.horizontalGradient(0f to p.fundoEsq, 0.35f to p.fundoEsq, 1f to p.fundoDir))
+        // Esquerda: preto azulado (não chapado); meio: azul-marinho; direita: o tom escolhido.
+        drawRect(Brush.horizontalGradient(0f to p.fundoEsq, 0.3f to lerp(p.fundoEsq, p.fundoDir, 0.3f), 1f to p.fundoDir))
+        // Faixa diagonal suave de azul, do alto à direita para baixo à esquerda: dá profundidade.
+        drawRect(
+            Brush.linearGradient(
+                0f to Color.Transparent, 0.45f to p.brilho.copy(alpha = 0.10f), 0.7f to Color.Transparent,
+                start = Offset(w, 0f), end = Offset(0f, h),
+            )
+        )
         // Brilho atrás do mapa (alto, à direita).
         drawRect(
             Brush.radialGradient(
@@ -35,6 +44,6 @@ fun FundoDakar(modifier: Modifier = Modifier) {
             )
         )
         // Base mais escura (ou mais clara no tema claro), para a dock e o texto de baixo.
-        drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.62f to Color.Transparent, 1f to p.fundoEsq.copy(alpha = 0.9f)))
+        drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.65f to Color.Transparent, 1f to p.fundoEsq.copy(alpha = 0.6f)))
     }
 }

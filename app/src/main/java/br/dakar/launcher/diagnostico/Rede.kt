@@ -114,6 +114,7 @@ object Rede {
         }
         linhas += "Ajustes da central ligados a rede (só leitura)" to ajustesDeRede(ctx)
         linhas += "Propriedades do sistema ligadas a rede (só leitura)" to propriedadesDeRede()
+        linhas += "Tela dividida: últimos passos" to br.dakar.launcher.sistema.Dividir.passos()
         linhas += "Último erro do mapa" to (erroMapa ?: "nenhum")
         linhas += "Último erro do clima" to (erroClima ?: "nenhum")
         return linhas
@@ -124,6 +125,7 @@ object Rede {
         "Waze" to "com.waze",
         "Google Maps" to "com.google.android.apps.maps",
         "Spotify" to "com.spotify.music",
+        "AGAMA" to "altergames.carlauncher",
     )
 
     /** Se o Android considera que cada app tem a permissão de internet (e de localização). */
@@ -134,7 +136,11 @@ object Rede {
                 pm.getPackageInfo(pkg, 0)
                 val net = pm.checkPermission(android.Manifest.permission.INTERNET, pkg) == android.content.pm.PackageManager.PERMISSION_GRANTED
                 val gps = pm.checkPermission(android.Manifest.permission.ACCESS_FINE_LOCATION, pkg) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                "$nome: internet ${if (net) "sim" else "NÃO"}, localização ${if (gps) "sim" else "NÃO"}"
+                val info = pm.getApplicationInfo(pkg, 0)
+                val sistema = (info.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0
+                @Suppress("DEPRECATION") val instalador = try { pm.getInstallerPackageName(pkg) } catch (_: Throwable) { null }
+                "$nome: internet ${if (net) "sim" else "NÃO"}, localização ${if (gps) "sim" else "NÃO"}, " +
+                    (if (sistema) "do sistema" else "instalado por ${instalador ?: "arquivo/desconhecido"}") + ", uid ${info.uid}"
             } catch (_: Throwable) {
                 "$nome: não instalado"
             }

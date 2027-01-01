@@ -21,6 +21,7 @@ import android.os.SystemClock
 object Dividir {
     private const val MODO_TELA_CHEIA = 1
     private const val MODO_DIVIDIDA_PRINCIPAL = 3
+    private const val MODO_DIVIDIDA_SECUNDARIA = 4
     private const val CRIAR_A_ESQUERDA = 0
     private const val CRIAR_A_DIREITA = 1
 
@@ -50,6 +51,28 @@ object Dividir {
         } catch (_: Exception) {
             // Sem esta opção o Android usa o lado padrão.
         }
+        o.toBundle()
+    } catch (_: Throwable) {
+        null
+    }
+
+    /** Últimos passos da tela dividida (só na memória), mostrados no teste da central. */
+    private val passos = ArrayDeque<String>()
+
+    @Synchronized fun anotar(t: String) {
+        val hora = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date())
+        passos.addLast("$hora $t")
+        while (passos.size > 14) passos.removeFirst()
+    }
+
+    @Synchronized fun passos(): String = passos.joinToString("\n").ifEmpty { "nenhum" }
+
+    /** Abre a tela do lado "secundário" da divisão (o direito, ao lado do painel). */
+    fun secundaria(): Bundle? = modo(MODO_DIVIDIDA_SECUNDARIA)
+
+    private fun modo(m: Int): Bundle? = try {
+        val o = ActivityOptions.makeBasic()
+        ActivityOptions::class.java.getMethod("setLaunchWindowingMode", Int::class.javaPrimitiveType).invoke(o, m)
         o.toBundle()
     } catch (_: Throwable) {
         null

@@ -42,10 +42,10 @@ fun paleta(escuro: Boolean, tom: Tom): Paleta = if (escuro) {
         terra = Color(0xFF11171B), via = Color(0xFF2C373E), via2 = Color(0xFF1C252A), agua = Color(0xFF0F222B),
     )
     when (tom) {
-        Tom.NEUTRO -> base.copy(fundoEsq = Color(0xFF07090C), fundoDir = Color(0xFF111B24), brilho = Color(0xFF1C3347))
+        Tom.NEUTRO -> base.copy(fundoEsq = Color(0xFF0B0E13), fundoDir = Color(0xFF141E29), brilho = Color(0xFF22384D))
         Tom.AZUL -> base.copy(
             bg = Color(0xFF0A1220), terra = Color(0xFF101B2C), via = Color(0xFF2A3A52), via2 = Color(0xFF1A283C), agua = Color(0xFF0C2740),
-            fundoEsq = Color(0xFF05080F), fundoDir = Color(0xFF0E1E36), brilho = Color(0xFF1A3D6A),
+            fundoEsq = Color(0xFF0B1424), fundoDir = Color(0xFF12305A), brilho = Color(0xFF2A5C9C),
         )
         Tom.GRAFITE -> base.copy(
             bg = Color(0xFF17191B), terra = Color(0xFF1F2224), via = Color(0xFF3B4043), via2 = Color(0xFF292D30), agua = Color(0xFF1B2C33),

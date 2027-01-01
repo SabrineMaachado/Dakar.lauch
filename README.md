@@ -16,7 +16,7 @@ a música (testada no carro).
 
 ### Instalar
 
-Copie **`dakar-etapa3-v4.apk`** para a raiz do pendrive e abra pelo gerenciador de arquivos
+Copie **`dakar-etapa3-v5.apk`** para a raiz do pendrive e abra pelo gerenciador de arquivos
 da central. Ele instala **por cima** (mesmo app, mesma chave), mantém o layout, as
 permissões e continua como tela inicial. Se o Windows salvar como `.apk.zip`, apague o
 `.zip` do nome. O arquivo é maior que o anterior (cerca de 15 MB) por causa do mapa.
@@ -42,15 +42,16 @@ permissões e continua como tela inicial. Se o Windows salvar como `.apk.zip`, a
 - **Ao ligar a central** (em **Ajustes**): com **Dakar + navegador**, a divisão é montada
   sozinha a cada partida e a cada toque no Início. Com **Só o Dakar**, aparece a tela inicial.
 - Se a central não aceitar dividir, aparece "A central não abriu a tela dividida" e o
-  navegador abre em tela cheia.
+  navegador abre em tela cheia. Se o app não ficar do lado direito (aconteceu com o Maps), o
+  Dakar desfaz a divisão e abre o app em tela cheia, sem insistir.
 - **"A central bloqueou a internet deste app"** (erro `EPERM`): é a central, não a internet,
   que não deixa o Dakar usar a rede (uma lista de apps com internet liberada). O botão
   **Liberar a internet do Dakar**, no mapa, abre as configurações do app no Android: procure
   algo como "Uso de dados", "Rede", "Acesso à rede" ou "Wi-Fi e dados móveis" e libere. Compare
   com a tela do Waze (que tem internet) em **Informações da central > Configurações do Waze**.
   O teste de internet mostra também o que o Android registra para Dakar, Waze, Maps e Spotify.
-- **Visual:** fundo em degradê (quase preto à esquerda, o tom escolhido à direita, brilho
-  atrás do mapa e do relógio); o mapa não tem fundo próprio e se dissolve nele.
+- **Visual:** fundo em degradê de azul-escuro com preto azulado (não chapado), brilho atrás
+  do mapa e do relógio e uma faixa diagonal suave; o mapa não tem fundo próprio e se dissolve nele.
 - **Mapa ou clima sem carregar:** o próprio widget mostra o **motivo**. Em **Ajustes >
   Informações da central > Testar a internet** há um teste completo (conexão, data e hora,
   e cada site). Tire uma foto e me mande.
