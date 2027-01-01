@@ -109,8 +109,9 @@ class MainActivity : ComponentActivity() {
                 // Acabou de abrir o painel: quem põe o navegador à direita é o iniciarLado.
                 SystemClock.elapsedRealtime() - inicioLado < 5000 -> Unit
                 nav == null -> fecharPainel()
-                // O app acabou de ser aberto ali e já sumiu: não insiste (evita abrir sem parar).
-                SystemClock.elapsedRealtime() - ultimoAoLado < 6000 -> desistirDoLado(nav)
+                // O app acabou de ser pedido ali (pode estar abrindo, ou ter fechado sozinho): não pede
+                // de novo, para não abrir sem parar. A conferência de 10 s decide se desiste.
+                SystemClock.elapsedRealtime() - ultimoAoLado < 10_000 -> Unit
                 else -> {
                     // Um app aberto pelo painel pode estar do lado esquerdo: traz o painel de volta.
                     try {
@@ -172,9 +173,8 @@ class MainActivity : ComponentActivity() {
         Dividir.pausado = true
         fecharPainel()
         tela.avisar("Este app não abriu ao lado; abrindo em tela cheia.")
-        handler.postDelayed({
-            try { startActivity(i, Dividir.telaCheia()) } catch (_: Exception) { Launchers.open(this, i) }
-        }, 800)
+        // Desfaz a divisão por completo e abre o app em tela cheia.
+        br.dakar.launcher.sistema.SairDaDivisao.abrir(this, depois = Intent(i))
     }
 
     private fun nomeDe(i: Intent) = i.component?.packageName ?: i.`package` ?: "app"
@@ -240,7 +240,7 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
-        const val EXTRA_ACAO = "br.dakar.launcher.ACAO"
+        const val EXTRA_ACAO = br.dakar.launcher.sistema.SairDaDivisao.EXTRA_ACAO
         const val ACAO_EDITAR = "editar"
         const val ACAO_AJUSTES = "ajustes"
     }

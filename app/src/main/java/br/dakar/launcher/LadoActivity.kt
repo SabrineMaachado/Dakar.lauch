@@ -55,6 +55,7 @@ class LadoActivity : ComponentActivity() {
         tela = Tela(applicationContext)
         tela.painel = Painel.NENHUM
         val abrir = Abrir(this, tela).apply { abrirAEsquerda = true }
+        abrir.aoPedirAEsquerda = { pedido -> conferirEsquerda(abrir, pedido) }
         val acoes = Acoes(
             abrirMaps = abrir::maps,
             abrirWaze = abrir::waze,
@@ -118,6 +119,22 @@ class LadoActivity : ComponentActivity() {
         }
     }
 
+    private val espera = android.os.Handler(android.os.Looper.getMainLooper())
+
+    /**
+     * Confere se o app pedido cobriu o painel (apareceu à esquerda). Se em 4 s o painel ainda está
+     * à vista, o app foi para a direita, por cima do mapa: traz o mapa de volta e explica.
+     */
+    private fun conferirEsquerda(abrir: Abrir, @Suppress("UNUSED_PARAMETER") pedido: Intent) {
+        espera.removeCallbacksAndMessages(null)
+        espera.postDelayed({
+            if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return@postDelayed
+            Dividir.anotar("app não veio à esquerda: mapa de volta")
+            abrir.mapaDeVolta()
+            tela.avisar("Este app já estava aberto do lado direito. Feche-o uma vez nos apps recentes (botão quadrado) e ele passa a abrir aqui.")
+        }, 4000)
+    }
+
     /**
      * Na tela dividida a central mostra os botões do sistema (voltar, início, recentes) em cima
      * do painel. Pede ao Android para desenhá-los todos escuros.
@@ -138,16 +155,10 @@ class LadoActivity : ComponentActivity() {
     /** Sai da tela dividida e mostra a tela inicial completa (até o próximo início do app). */
     private fun telaInicial(acao: String? = null) {
         Dividir.pausado = true
-        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(packageName)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        if (acao != null) home.putExtra(MainActivity.EXTRA_ACAO, acao)
-        // Fecha a tarefa do painel de uma vez: sem ela a divisão acaba na hora (não espera a tela pausar).
+        // Desfaz a divisão por completo (mesmo com apps de outros do lado esquerdo) e abre a tela
+        // inicial; depois fecha a tarefa do painel (com os apps que abriram dentro dela).
+        br.dakar.launcher.sistema.SairDaDivisao.abrir(applicationContext, acao)
         finishAndRemoveTask()
-        try {
-            startActivity(home, Dividir.telaCheia())
-        } catch (_: Exception) {
-            startActivity(home)
-        }
     }
 
     override fun onStart() {
@@ -161,6 +172,7 @@ class LadoActivity : ComponentActivity() {
         super.onResume()
         // A central não dividiu a tela (abriu este painel em tela cheia): desiste e volta à tela inicial.
         if (!isInMultiWindowMode) {
+            Dividir.anotar("painel abriu fora da divisão: volta à tela inicial")
             Dividir.mensagem = "A central não abriu a tela dividida."
             telaInicial()
         }

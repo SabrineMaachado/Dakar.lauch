@@ -178,7 +178,7 @@ private fun Hora(c: Contexto) {
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            T(hora, if (estreito) 86 else if (baixo) 100 else 112, p.ink, leve = true, espaco = -5f)
+            T(hora, if (estreito) 86 else if (baixo) 92 else 112, p.ink, leve = true, espaco = -5f)
             Row(Modifier.padding(top = 8.dp)) {
                 if (tempo != null) {
                     T("${tempo.temperatura}°", 26, p.ink, modifier = Modifier.padding(end = 16.dp))
@@ -231,7 +231,7 @@ private fun Spotify(c: Contexto) {
                 Modifier.clip(RoundedCornerShape(16.dp)).clickable(enabled = m.liberado) { c.acoes.abrirSpotify() },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Capa(if (m.temSessao) m.capa else if (ultima) m.ultimaCapa else null, if (compacto) 64.dp else 92.dp)
+                Capa(if (m.temSessao) m.capa else if (ultima) m.ultimaCapa else null, if (compacto) 56.dp else 92.dp)
                 Column(Modifier.padding(start = 22.dp)) {
                     T(titulo, if (compacto) 25 else 28, p.ink)
                     if (subtitulo.isNotEmpty()) T(subtitulo, if (compacto) 22 else 24, p.sub)
@@ -249,22 +249,24 @@ private fun Spotify(c: Contexto) {
                     BotaoIcone("prev", "Anterior", p.ink) { m.anterior() }
                     BotaoIcone(
                         if (m.tocando) "pause" else "play", if (m.tocando) "Pausar" else "Tocar", p.ink,
-                        tamanho = if (compacto) 80.dp else 96.dp, icon = if (compacto) 52.dp else 64.dp,
+                        tamanho = if (compacto) 76.dp else 96.dp, icon = if (compacto) 48.dp else 64.dp,
                     ) { m.tocarPausar() }
                     BotaoIcone("next", "Próxima", p.ink) { m.proxima() }
                 }
             } else {
                 // Mesma altura dos controles, para o widget não pular quando a música começa.
-                Box(Modifier.height(if (compacto) 80.dp else 96.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.height(if (compacto) 76.dp else 96.dp), contentAlignment = Alignment.Center) {
                     if (m.liberado) Pilula("Abrir Spotify", c.acoes.abrirSpotify)
                     else Pilula("Liberar acesso", c.acoes.liberarMusica)
                 }
             }
         }
         if (compacto) {
+            // Capa e controles juntos no meio da célula: o espaço sobra igual em cima e embaixo,
+            // e a distância até o relógio e até a previsão fica parecida (pedido no carro).
             Column(
-                Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.SpaceBetween,
+                Modifier.fillMaxSize().padding(horizontal = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) { capa(); controles() }
         } else {
@@ -363,7 +365,7 @@ private fun Previsao(c: Contexto) {
             for (d in tempo.dias) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     T(d.nome, 24, p.sub)
-                    Icone(d.icone, p.sub, 36.dp, Modifier.padding(vertical = 8.dp))
+                    Icone(d.icone, p.sub, 30.dp, Modifier.padding(vertical = 5.dp))
                     T("${d.max}°", 28, p.ink)
                 }
             }

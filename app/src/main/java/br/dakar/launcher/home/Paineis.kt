@@ -9,6 +9,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import br.dakar.launcher.ui.paleta
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -141,14 +145,14 @@ fun PainelAjustes(tela: Tela, abrir: Abrir) {
             if (status.isNotEmpty()) BasicText(status, Modifier.padding(vertical = 8.dp), style = texto(24.ssp, p.ink))
             Row(Modifier.fillMaxSize().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(48.dp)) {
                 Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())) {
-                    Rotulo("Tema")
+                    Rotulo("Tema e cor de fundo")
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Pilula("Escuro", destaque = tela.escuro) { tela.mudarTema(true) }
                         Pilula("Claro", destaque = !tela.escuro) { tela.mudarTema(false) }
                     }
-                    Rotulo("Tom de fundo")
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        for (t in Tom.entries) Pilula(t.nome, destaque = tela.tom == t) { tela.mudarTom(t) }
+                    // Uma amostra de cada tom (o degradê de verdade), com o nome embaixo.
+                    Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        for (t in Tom.entries) Amostra(t, tela.escuro, tela.tom == t) { tela.mudarTom(t) }
                     }
                     Rotulo("Ao ligar a central")
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -181,6 +185,23 @@ fun PainelAjustes(tela: Tela, abrir: Abrir) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun Amostra(t: Tom, escuro: Boolean, escolhido: Boolean, onClick: () -> Unit) {
+    val p = LocalPaleta.current
+    val cor = paleta(escuro, t)
+    Column(
+        Modifier.width(76.dp).clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            Modifier.size(58.dp).clip(CircleShape)
+                .background(Brush.linearGradient(listOf(cor.fundoEsq, cor.fundoDir, cor.brilho)))
+                .then(if (escolhido) Modifier.border(3.dp, p.ink, CircleShape) else Modifier.border(1.dp, p.linha, CircleShape)),
+        )
+        BasicText(t.nome, Modifier.padding(top = 6.dp), style = texto(15.ssp, if (escolhido) p.ink else p.sub), maxLines = 1)
     }
 }
 

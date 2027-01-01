@@ -23,13 +23,13 @@ class Abrir(private val c: Context, private val tela: Tela) {
      */
     var abrirAEsquerda = false
 
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+
     private fun abrirApp(i: Intent): Boolean {
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (abrirAEsquerda && emDivisao) {
             try {
-                // Pelo contexto do app, não pela tela do painel: o Android 10 manda para o lado direito
-                // tudo o que é aberto a partir de uma tela do lado esquerdo.
-                c.applicationContext.startActivity(i, br.dakar.launcher.sistema.Dividir.principal())
+                paraAEsquerda(i)
                 return true
             } catch (_: Exception) {
                 // Cai no jeito normal.
@@ -37,6 +37,51 @@ class Abrir(private val c: Context, private val tela: Tela) {
         }
         return Launchers.open(c, i)
     }
+
+    /**
+     * Chamado depois de pedir um app do lado esquerdo, com o pedido e a forma de repetir. O painel
+     * ([br.dakar.launcher.LadoActivity]) confere se foi coberto (o app apareceu à esquerda).
+     */
+    var aoPedirAEsquerda: ((Intent) -> Unit)? = null
+
+    /**
+     * Põe um app do lado esquerdo sem tirar o mapa da direita. Um app que ainda não está aberto
+     * obedece; um que já está aberto do lado direito o Android 10 devolve para lá (só apps de
+     * sistema conseguem mudar de lado). O painel confere e, se preciso, traz o mapa de volta.
+     */
+    private fun paraAEsquerda(i: Intent) {
+        val modo = try {
+            i.resolveActivityInfo(c.packageManager, 0)?.launchMode
+        } catch (_: Exception) {
+            null
+        }
+        val tarefaPropria = modo == android.content.pm.ActivityInfo.LAUNCH_SINGLE_TASK ||
+            modo == android.content.pm.ActivityInfo.LAUNCH_SINGLE_INSTANCE
+        if (!tarefaPropria && c is Activity) {
+            // Dentro da janela do painel (lado esquerdo): uma tela nova do app, mesmo que ele já
+            // esteja aberto em outro lugar. A casinha fecha tudo junto com o painel.
+            val dentro = Intent(i).apply {
+                flags = flags and (Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED).inv()
+            }
+            c.startActivity(dentro)
+        } else {
+            // Apps que sempre têm janela própria: pede o lado esquerdo (funciona se ainda não abriram).
+            c.applicationContext.startActivity(i, br.dakar.launcher.sistema.Dividir.principal())
+        }
+        aoPedirAEsquerda?.invoke(i)
+    }
+
+    /** Traz o navegador de volta ao lado direito (o mapa nunca some). */
+    fun mapaDeVolta() {
+        val nav = navegadorSemAviso() ?: return
+        try {
+            c.applicationContext.startActivity(nav, br.dakar.launcher.sistema.Dividir.secundaria())
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun navegadorSemAviso(): Intent? =
+        c.packageManager.getLaunchIntentForPackage(if (tela.navegador == "waze") WAZE else MAPS)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
     private fun pacote(pkg: String, nome: String) {
         val i = c.packageManager.getLaunchIntentForPackage(pkg)

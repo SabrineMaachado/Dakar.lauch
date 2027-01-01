@@ -32,7 +32,11 @@ data class Paleta(
     val brilho: Color = bg,
 )
 
-enum class Tom(val nome: String) { NEUTRO("Neutro"), AZUL("Azul"), GRAFITE("Grafite") }
+/** Tons de fundo. Novos vão sempre no fim: a escolha salva é a posição na lista. */
+enum class Tom(val nome: String) {
+    NEUTRO("Neutro"), AZUL("Azul"), GRAFITE("Grafite"),
+    INDIGO("Índigo"), PETROLEO("Petróleo"), VERDE("Verde"), VINHO("Vinho"),
+}
 
 fun paleta(escuro: Boolean, tom: Tom): Paleta = if (escuro) {
     val base = Paleta(
@@ -52,6 +56,22 @@ fun paleta(escuro: Boolean, tom: Tom): Paleta = if (escuro) {
             bg = Color(0xFF17191B), terra = Color(0xFF1F2224), via = Color(0xFF3B4043), via2 = Color(0xFF292D30), agua = Color(0xFF1B2C33),
             fundoEsq = Color(0xFF111315), fundoDir = Color(0xFF1F2427), brilho = Color(0xFF34404A),
         )
+        Tom.INDIGO -> base.copy(
+            bg = Color(0xFF0E0F24), terra = Color(0xFF15173A), via = Color(0xFF30356A), via2 = Color(0xFF212552), agua = Color(0xFF16214C),
+            fundoEsq = Color(0xFF0D0E22), fundoDir = Color(0xFF23276C), brilho = Color(0xFF4C54C8),
+        )
+        Tom.PETROLEO -> base.copy(
+            bg = Color(0xFF081A1E), terra = Color(0xFF0E262B), via = Color(0xFF25484F), via2 = Color(0xFF183338), agua = Color(0xFF0A3540),
+            fundoEsq = Color(0xFF071417), fundoDir = Color(0xFF0F3B43), brilho = Color(0xFF1F7C88),
+        )
+        Tom.VERDE -> base.copy(
+            bg = Color(0xFF0A1712), terra = Color(0xFF10231B), via = Color(0xFF274637), via2 = Color(0xFF1A3328), agua = Color(0xFF0C2E2C),
+            fundoEsq = Color(0xFF08120E), fundoDir = Color(0xFF133B2B), brilho = Color(0xFF2A7C57),
+        )
+        Tom.VINHO -> base.copy(
+            bg = Color(0xFF190A10), terra = Color(0xFF241017), via = Color(0xFF4B2532), via2 = Color(0xFF351A24), agua = Color(0xFF1E1A33),
+            fundoEsq = Color(0xFF12070B), fundoDir = Color(0xFF3E1323), brilho = Color(0xFF8C2C4A),
+        )
     }
 } else {
     val base = Paleta(
@@ -69,6 +89,22 @@ fun paleta(escuro: Boolean, tom: Tom): Paleta = if (escuro) {
         Tom.GRAFITE -> base.copy(
             bg = Color(0xFFE6E6E4), terra = Color(0xFFDCDCD9), agua = Color(0xFFC8D3D6),
             fundoEsq = Color(0xFFEFEFED), fundoDir = Color(0xFFDDDEDC), brilho = Color(0xFFD0D5D8),
+        )
+        Tom.INDIGO -> base.copy(
+            bg = Color(0xFFECEDF6), terra = Color(0xFFE1E2F0), agua = Color(0xFFCDD2EC),
+            fundoEsq = Color(0xFFF1F1F8), fundoDir = Color(0xFFDADCF1), brilho = Color(0xFFC6C9EE),
+        )
+        Tom.PETROLEO -> base.copy(
+            bg = Color(0xFFE8F1F2), terra = Color(0xFFDCE8EA), agua = Color(0xFFC3DCE0),
+            fundoEsq = Color(0xFFEFF5F6), fundoDir = Color(0xFFD5E7EA), brilho = Color(0xFFBCDDE2),
+        )
+        Tom.VERDE -> base.copy(
+            bg = Color(0xFFEAF2EE), terra = Color(0xFFDEEAE3), agua = Color(0xFFC7DEDA),
+            fundoEsq = Color(0xFFF0F6F2), fundoDir = Color(0xFFD7EADF), brilho = Color(0xFFC0E0CD),
+        )
+        Tom.VINHO -> base.copy(
+            bg = Color(0xFFF4ECEE), terra = Color(0xFFEDE0E4), agua = Color(0xFFD9D4E6),
+            fundoEsq = Color(0xFFF7F1F2), fundoDir = Color(0xFFEDD9DF), brilho = Color(0xFFE6C5CF),
         )
     }
 }

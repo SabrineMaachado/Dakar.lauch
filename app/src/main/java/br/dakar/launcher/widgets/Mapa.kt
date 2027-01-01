@@ -261,7 +261,8 @@ internal fun Mapa(c: Contexto) {
             Canvas(Modifier.fillMaxSize()) {
                 translate(pt.x, pt.y) {
                     rotate(giro, Offset.Zero) {
-                        scale(density * 0.9f, density * 0.9f, Offset.Zero) {
+                        // Seta do carro pequena (pedido no carro): ~30 dp de altura.
+                        scale(density * 0.55f, density * 0.55f, Offset.Zero) {
                             drawPath(seta, p.bg, style = Stroke(10f))
                             drawPath(seta, p.ink)
                         }

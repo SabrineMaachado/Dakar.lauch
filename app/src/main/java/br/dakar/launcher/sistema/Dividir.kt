@@ -62,6 +62,7 @@ object Dividir {
     @Synchronized fun anotar(t: String) {
         val hora = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date())
         passos.addLast("$hora $t")
+        android.util.Log.i("DakarDividir", t)
         while (passos.size > 14) passos.removeFirst()
     }
 

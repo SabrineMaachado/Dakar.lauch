@@ -58,6 +58,16 @@
             android:resizeableActivity="true"
             android:taskAffinity="br.dakar.launcher.lado"
             android:windowSoftInputMode="adjustNothing" />
+        <!-- Desfaz a tela dividida por completo (ver SairDaDivisao). "Não redimensionável" é o que
+             faz o Android desfazer a divisão ao abri-la. Invisível e sem histórico. -->
+        <activity
+            android:name=".sistema.SairDaDivisao"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:resizeableActivity="false"
+            android:taskAffinity="br.dakar.launcher.sair"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <!-- Informações da central (a tela do teste da etapa 0), aberta pelos Ajustes. -->
         <activity
             android:name=".diagnostico.DiagnosticoActivity"
