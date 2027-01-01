@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -254,7 +255,7 @@ private fun Spotify(c: Contexto) {
                 }
             } else {
                 // Mesma altura dos controles, para o widget não pular quando a música começa.
-                Box(Modifier.height(if (compacto) 80.dp else 96.dp), contentAlignment = Alignment.CenterStart) {
+                Box(Modifier.height(if (compacto) 80.dp else 96.dp), contentAlignment = Alignment.Center) {
                     if (m.liberado) Pilula("Abrir Spotify", c.acoes.abrirSpotify)
                     else Pilula("Liberar acesso", c.acoes.liberarMusica)
                 }
@@ -264,11 +265,12 @@ private fun Spotify(c: Contexto) {
             Column(
                 Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.SpaceBetween,
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) { capa(); controles() }
         } else {
             // Centralizado entre a linha da temperatura (em cima) e os ícones da dock (embaixo).
             // No layout padrão da central (1280 × 720) isso dá ~86 dp acima e ~74 dp abaixo: 7 : 6.
-            Column(Modifier.fillMaxSize().padding(horizontal = 28.dp)) {
+            Column(Modifier.fillMaxSize().padding(horizontal = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Spacer(Modifier.weight(7f))
                 capa()
                 Spacer(Modifier.height(28.dp))
@@ -339,18 +341,27 @@ private fun Previsao(c: Contexto) {
     val p = LocalPaleta.current
     val tempo = c.dados.clima.tempo
     if (tempo == null || tempo.dias.isEmpty()) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 28.dp), verticalArrangement = Arrangement.Center) {
+        Column(
+            Modifier.fillMaxSize().padding(horizontal = 28.dp),
+            verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             T("Sem previsão ainda", 24, p.ink)
             val erro = c.dados.clima.erro
-            T(if (erro == null) "Precisa de internet e GPS" else "Motivo: $erro", 20, p.sub,
-                modifier = Modifier.padding(top = 6.dp), linhas = 3)
+            BasicText(
+                if (erro == null) "Precisa de internet e GPS" else "Motivo: $erro", Modifier.padding(top = 6.dp),
+                style = texto(20.ssp, p.sub).copy(textAlign = TextAlign.Center), maxLines = 3, overflow = TextOverflow.Ellipsis,
+            )
         }
         return
     }
-    Column(Modifier.fillMaxSize().padding(horizontal = 28.dp), verticalArrangement = Arrangement.Center) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+    // Centralizada, como o relógio e a música (opção A aprovada no carro).
+    Column(
+        Modifier.fillMaxSize().padding(horizontal = 20.dp),
+        verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(30.dp)) {
             for (d in tempo.dias) {
-                Column {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     T(d.nome, 24, p.sub)
                     Icone(d.icone, p.sub, 36.dp, Modifier.padding(vertical = 8.dp))
                     T("${d.max}°", 28, p.ink)

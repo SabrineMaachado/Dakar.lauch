@@ -16,7 +16,7 @@ a música (testada no carro).
 
 ### Instalar
 
-Copie **`dakar-etapa3-v7.apk`** para a raiz do pendrive e abra pelo gerenciador de arquivos
+Copie **`dakar-etapa3-v8.apk`** para a raiz do pendrive e abra pelo gerenciador de arquivos
 da central. Ele instala **por cima** (mesmo app, mesma chave), mantém o layout, as
 permissões e continua como tela inicial. Se o Windows salvar como `.apk.zip`, apague o
 `.zip` do nome. O arquivo é maior que o anterior (cerca de 15 MB) por causa do mapa.
@@ -58,6 +58,8 @@ permissões e continua como tela inicial. Se o Windows salvar como `.apk.zip`, a
 - **Painel da tela dividida:** casinha (tela inicial), todos os aplicativos, lápis (volta à
   tela inicial já no modo de edição) e ajustes (volta à tela inicial já nos Ajustes). Os ícones
   do sistema em cima do painel pedem cor escura.
+- **Coluna da esquerda centralizada** (opção A, escolhida no carro): relógio, música, controles
+  e previsão no mesmo eixo central.
 - **Dock da tela inicial:** sem o ícone de navegação (os botões Maps e Waze do mapa fazem isso).
 - **Tela dividida:** apps abertos pelo painel (todos os aplicativos, telefone, Spotify) abrem
   **do lado esquerdo**, e o mapa da direita fica onde está. O botão Início do carro traz o
