@@ -16,7 +16,7 @@ a música (testada no carro).
 
 ### Instalar
 
-Copie **`dakar-etapa3-v6.apk`** para a raiz do pendrive e abra pelo gerenciador de arquivos
+Copie **`dakar-etapa3-v7.apk`** para a raiz do pendrive e abra pelo gerenciador de arquivos
 da central. Ele instala **por cima** (mesmo app, mesma chave), mantém o layout, as
 permissões e continua como tela inicial. Se o Windows salvar como `.apk.zip`, apague o
 `.zip` do nome. O arquivo é maior que o anterior (cerca de 15 MB) por causa do mapa.
@@ -51,6 +51,14 @@ permissões e continua como tela inicial. Se o Windows salvar como `.apk.zip`, a
   reiniciar, o mapa e o clima funcionam. Se não houver como reiniciar, desinstalar e instalar
   o Dakar de novo também resolve (aí é preciso refazer as permissões e escolher o Dakar como
   tela inicial). Atualizações futuras não causam isso de novo.
+- **Última música:** ao ligar a central, antes de o Spotify abrir, o widget mostra a última
+  música que tocou (nome, artista e capa, guardados só na central). O play manda o mesmo
+  comando de um botão Bluetooth, e o Android entrega ao Spotify, que retoma de onde parou.
+  Os botões anterior, tocar e próxima ficam juntos e centralizados.
+- **Painel da tela dividida:** casinha (tela inicial), todos os aplicativos, lápis (volta à
+  tela inicial já no modo de edição) e ajustes (volta à tela inicial já nos Ajustes). Os ícones
+  do sistema em cima do painel pedem cor escura.
+- **Dock da tela inicial:** sem o ícone de navegação (os botões Maps e Waze do mapa fazem isso).
 - **Tela dividida:** apps abertos pelo painel (todos os aplicativos, telefone, Spotify) abrem
   **do lado esquerdo**, e o mapa da direita fica onde está. O botão Início do carro traz o
   painel de volta à esquerda. Tocar na capa ou no nome da música abre o Spotify.
@@ -86,6 +94,9 @@ O que sai da central:
 - **Mapa:** os pedidos de blocos ao OpenFreeMap (`tiles.openfreemap.org`). São os pedaços
   de mapa da área na tela; por eles dá para saber a região que aparece no mapa, como em
   qualquer app de mapa. Sem chave, sem conta, sem identificação.
+
+A última música tocada (nome, artista e capa) fica guardada só na central, para aparecer ao
+ligar o carro.
 
 O **Testar a internet** (só quando tocado) também consulta `connectivitycheck.gstatic.com`
 para saber se a internet em geral funciona, e pergunta o clima de um ponto fixo de exemplo.

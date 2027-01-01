@@ -324,7 +324,6 @@ private fun soltar(ar: Arraste, tela: Tela) {
 private fun Dock(tela: Tela, abrir: Abrir) {
     val p = LocalPaleta.current
     Row(horizontalArrangement = Arrangement.spacedBy(44.dp), verticalAlignment = Alignment.CenterVertically) {
-        BotaoIcone("map", "Navegação", p.sub, icon = 36.dp) { abrir.navegador(tela.navegador) }
         BotaoIcone("music", "Spotify", p.sub, icon = 36.dp) { abrir.spotify() }
         BotaoIcone("phone", "Telefone", p.sub, icon = 36.dp) { abrir.telefone() }
         BotaoIcone("grid", "Todos os aplicativos", p.sub, icon = 36.dp) { tela.painel = Painel.APPS }

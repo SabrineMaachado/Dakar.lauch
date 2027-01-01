@@ -51,6 +51,7 @@ class MainActivity : ComponentActivity() {
             editando = { tela.editando },
         )
         abrir.iniciarLado = { depois -> iniciarLado(depois) }
+        acaoPedida(intent)
         setContent {
             val p = remember(tela.escuro, tela.tom) { paleta(tela.escuro, tela.tom) }
             // Clima: confere a cada minuto se já passou meia hora (só com a tela visível).
@@ -142,7 +143,7 @@ class MainActivity : ComponentActivity() {
 
     /**
      * Põe [i] (o navegador ou uma rota) explicitamente do lado direito da divisão. Alguns apps,
-     * como o Maps, às vezes não aparecem ali; se em 6 segundos a tela inicial ainda estiver à
+     * como o Maps, às vezes não aparecem ali; se em 10 segundos a tela inicial ainda estiver à
      * vista ao lado do painel, desfaz a divisão e abre o app em tela cheia.
      */
     private fun abrirAoLado(i: Intent) {
@@ -160,7 +161,7 @@ class MainActivity : ComponentActivity() {
             if (isResumed() && isInMultiWindowMode) desistirDoLado(i) else Dividir.anotar("$nome está à direita")
         }
         verificacao = r
-        handler.postDelayed(r, 6000)
+        handler.postDelayed(r, 10_000)
     }
 
     /** O app não ficou do lado direito: desfaz a divisão e abre em tela cheia, uma vez só. */
@@ -226,5 +227,21 @@ class MainActivity : ComponentActivity() {
             tela.painel = Painel.NENHUM
             tela.sairEdicao()
         }
+        acaoPedida(intent)
+    }
+
+    /** Lápis e Ajustes do painel da tela dividida chegam aqui. */
+    private fun acaoPedida(intent: Intent?) {
+        when (intent?.getStringExtra(EXTRA_ACAO)) {
+            ACAO_EDITAR -> tela.entrarEdicao()
+            ACAO_AJUSTES -> tela.painel = Painel.AJUSTES
+        }
+        intent?.removeExtra(EXTRA_ACAO)
+    }
+
+    companion object {
+        const val EXTRA_ACAO = "br.dakar.launcher.ACAO"
+        const val ACAO_EDITAR = "editar"
+        const val ACAO_AJUSTES = "ajustes"
     }
 }

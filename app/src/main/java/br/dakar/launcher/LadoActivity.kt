@@ -51,6 +51,7 @@ class LadoActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        barrasEscuras()
         tela = Tela(applicationContext)
         tela.painel = Painel.NENHUM
         val abrir = Abrir(this, tela).apply { abrirAEsquerda = true }
@@ -109,17 +110,37 @@ class LadoActivity : ComponentActivity() {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 BotaoIcone("home", "Tela inicial", p.sub, icon = 36.dp) { telaInicial() }
-                BotaoIcone("phone", "Telefone", p.sub, icon = 36.dp) { abrir.telefone() }
                 BotaoIcone("grid", "Todos os aplicativos", p.sub, icon = 36.dp) { tela.painel = Painel.APPS }
+                // Editar e Ajustes precisam da tela inteira: voltam à tela inicial já abrindo cada um.
+                BotaoIcone("edit", "Editar widgets", p.sub, icon = 36.dp) { telaInicial(MainActivity.ACAO_EDITAR) }
+                BotaoIcone("gear", "Ajustes", p.sub, icon = 36.dp) { telaInicial(MainActivity.ACAO_AJUSTES) }
             }
         }
     }
 
+    /**
+     * Na tela dividida a central mostra os botões do sistema (voltar, início, recentes) em cima
+     * do painel. Pede ao Android para desenhá-los todos escuros.
+     */
+    @Suppress("DEPRECATION")
+    private fun barrasEscuras() {
+        try {
+            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS or android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION)
+            window.statusBarColor = android.graphics.Color.TRANSPARENT
+            window.navigationBarColor = android.graphics.Color.TRANSPARENT
+            window.decorView.systemUiVisibility = window.decorView.systemUiVisibility or
+                android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        } catch (_: Throwable) {
+        }
+    }
+
     /** Sai da tela dividida e mostra a tela inicial completa (até o próximo início do app). */
-    private fun telaInicial() {
+    private fun telaInicial(acao: String? = null) {
         Dividir.pausado = true
         val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(packageName)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (acao != null) home.putExtra(MainActivity.EXTRA_ACAO, acao)
         // Fecha a tarefa do painel de uma vez: sem ela a divisão acaba na hora (não espera a tela pausar).
         finishAndRemoveTask()
         try {

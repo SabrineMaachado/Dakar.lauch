@@ -215,8 +215,12 @@ private fun Spotify(c: Contexto) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val compacto = maxHeight <= 200.dp
         val largura = maxWidth - 16.dp
+        // Sem sessão mas com a última música guardada (central acabou de ligar): mostra ela com o play.
+        val ultima = m.liberado && !m.temSessao && m.temUltima
+        val comControles = m.temSessao || ultima
         val (titulo, subtitulo) = when {
             !m.liberado -> "Spotify" to "Falta liberar o acesso"
+            ultima -> m.ultimaTitulo to m.ultimaArtista
             !m.temSessao -> "Spotify" to "Nada tocando"
             else -> m.titulo.ifEmpty { "Sem título" } to m.artista
         }
@@ -226,7 +230,7 @@ private fun Spotify(c: Contexto) {
                 Modifier.clip(RoundedCornerShape(16.dp)).clickable(enabled = m.liberado) { c.acoes.abrirSpotify() },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Capa(if (m.temSessao) m.capa else null, if (compacto) 64.dp else 92.dp)
+                Capa(if (m.temSessao) m.capa else if (ultima) m.ultimaCapa else null, if (compacto) 64.dp else 92.dp)
                 Column(Modifier.padding(start = 22.dp)) {
                     T(titulo, if (compacto) 25 else 28, p.ink)
                     if (subtitulo.isNotEmpty()) T(subtitulo, if (compacto) 22 else 24, p.sub)
@@ -234,11 +238,11 @@ private fun Spotify(c: Contexto) {
             }
         }
         val controles: @Composable () -> Unit = {
-            if (m.temSessao) {
+            if (comControles) {
                 Row(
-                    // Os botões passam 20 dp além da margem de cada lado, como no protótipo.
+                    // Os três juntos e centralizados (pedido no teste no carro).
                     Modifier.requiredWidth(largura),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(if (compacto) 20.dp else 32.dp, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     BotaoIcone("prev", "Anterior", p.ink) { m.anterior() }
