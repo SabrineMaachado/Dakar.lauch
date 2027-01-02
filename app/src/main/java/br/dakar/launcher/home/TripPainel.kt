@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
@@ -74,9 +75,16 @@ fun TripPainel(tela: Tela, largura: Dp, alturaTela: Dp, larguraTela: Dp) {
         }
         Column(Modifier.fillMaxSize().padding(start = 40.dp, end = 24.dp, top = 24.dp, bottom = 110.dp)) {
             // Abas: Trips e Manutenção.
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Pilula("Trips", destaque = aba == 0) { aba = 0 }
-                Pilula("Manutenção", "gear", destaque = aba == 1) { aba = 1 }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Opcao("Trips", aba == 0, Modifier.width(96.dp)) { aba = 0 }
+                Opcao("Manutenção", aba == 1, Modifier.width(150.dp)) { aba = 1 }
+                Spacer(Modifier.weight(1f))
+                // Envia trips, consumo e manutenção por e-mail (abre o Gmail já preenchido).
+                Box(
+                    Modifier.size(56.dp).clip(CircleShape).background(p.fill)
+                        .clickable { br.dakar.launcher.dados.Relatorio.enviar(c) },
+                    contentAlignment = Alignment.Center,
+                ) { Icone("mail", p.ink, 26.dp) }
             }
             Column(Modifier.weight(1f).padding(top = 8.dp), verticalArrangement = Arrangement.SpaceEvenly) {
                 if (aba == 0) {

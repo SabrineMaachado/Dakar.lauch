@@ -12,20 +12,27 @@ val keyProps = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }
 
+// E-mail do carro para o relatório: lido de local.properties (fora do Git, o repositório é público).
+val localProps = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
 android {
     namespace = "br.dakar.launcher"
     compileSdk = 36
 
     defaultConfig {
         applicationId = "br.dakar.launcher"
+        resValue("string", "email_carro", localProps.getProperty("dakar.email", ""))
         // A central é Android 10 (API 29), confirmado na etapa 0.
         minSdk = 29
         // targetSdk 22 é intencional: na central NWD a permissão WRITE_SETTINGS vem na
         // instalação, o que permite pedir à central para trocar o launcher padrão
         // (e voltar ao original). Também concede a localização sem pergunta.
         targetSdk = 22
-        versionCode = 18
-        versionName = "0.3.13-etapa3"
+        versionCode = 19
+        versionName = "0.3.14-etapa3"
 
         // O mapa (MapLibre) tem código nativo por tipo de processador. A central é arm64;
         // o x86_64 entra só para testar no emulador (./gradlew -Pemulador ...).

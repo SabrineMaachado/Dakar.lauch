@@ -90,5 +90,15 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+        <!-- Entrega a planilha do relatório ao Gmail (só quando você toca em "Enviar por e-mail"). -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="br.dakar.launcher.arquivos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/arquivos" />
+        </provider>
     </application>
 </manifest>

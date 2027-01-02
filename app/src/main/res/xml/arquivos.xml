@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arquivos que o Dakar pode entregar a outro app (só a planilha do relatório, para o e-mail). -->
+<paths>
+    <cache-path name="relatorio" path="relatorio/" />
+</paths>
