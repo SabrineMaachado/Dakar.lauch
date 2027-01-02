@@ -141,7 +141,7 @@ class LadoActivity : ComponentActivity() {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 BotaoIcone("home", "Tela inicial", p.sub, tamanho = 68.dp, icon = 32.dp) { telaInicial() }
-                br.dakar.launcher.widgets.BotaoApp(Abrir.SPOTIFY, "music", "Spotify", p.sub, tamanho = 68.dp, icon = 32.dp) { abrir.spotify() }
+                BotaoIcone("spotify", "Spotify", p.sub, tamanho = 68.dp, icon = 32.dp) { abrir.spotify() }
                 Box(Modifier.clip(CircleShape).background(if (tela.tripAberto) p.fill else Color.Transparent)) {
                     BotaoIcone("trip", "Trip", if (tela.tripAberto) p.ink else p.sub, tamanho = 68.dp, icon = 32.dp) { tela.tripAberto = !tela.tripAberto }
                     if (br.dakar.launcher.dados.Manutencao.algumPerto) {

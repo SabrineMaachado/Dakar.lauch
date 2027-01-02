@@ -61,7 +61,6 @@ import br.dakar.launcher.ui.LocalPaleta
 import br.dakar.launcher.ui.ssp
 import br.dakar.launcher.ui.texto
 import br.dakar.launcher.widgets.Acoes
-import br.dakar.launcher.widgets.BotaoApp
 import br.dakar.launcher.widgets.BotaoIcone
 import br.dakar.launcher.widgets.Bordas
 import br.dakar.launcher.widgets.Contexto
@@ -332,7 +331,7 @@ private fun soltar(ar: Arraste, tela: Tela) {
 private fun Dock(tela: Tela, abrir: Abrir) {
     val p = LocalPaleta.current
     Row(horizontalArrangement = Arrangement.spacedBy(44.dp), verticalAlignment = Alignment.CenterVertically) {
-        BotaoApp(Abrir.SPOTIFY, "music", "Spotify", p.sub) { abrir.spotify() }
+        BotaoIcone("spotify", "Spotify", p.sub, icon = 36.dp) { abrir.spotify() }
         // Trip no lugar do telefone (o telefone continua em Todos os aplicativos).
         Box(Modifier.clip(CircleShape).background(if (tela.tripAberto) p.fill else Color.Transparent)) {
             BotaoIcone("trip", "Trip", if (tela.tripAberto) p.ink else p.sub, icon = 36.dp) { tela.tripAberto = !tela.tripAberto }

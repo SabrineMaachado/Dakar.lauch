@@ -206,20 +206,29 @@ internal fun Mapa(c: Contexto) {
 
     // Segue a posição do GPS.
     // O mapa gira para a frente do carro ficar para cima (parado, mantém o último rumo).
+    // Zoom pela velocidade: até 30 km/h, mais perto (para ver as ruas); acima, como antes.
+    // Troca só ao passar de 35 ou descer de 25, para não ficar indo e voltando perto dos 30.
+    var perto by remember { mutableStateOf(true) }
     LaunchedEffect(mapa, local, rumo, seguir) {
         val m = mapa ?: return@LaunchedEffect
+        val kmh = gps.velocidade ?: 0
+        if (perto && kmh > 35) perto = false else if (!perto && kmh < 25) perto = true
+        val zoomAlvo = if (perto) ZOOM_PERTO else ZOOM_LONGE
         atualizarPontos()
         if (!seguir || local == null) return@LaunchedEffect
-        // Só mexe a câmera se o carro andou (mais de 1,5 m) ou virou (mais de 3°). Parado, o mapa
+        // Só mexe a câmera se o carro andou ou virou (mais de 3°). Parado, o mapa
         // fica quieto e não redesenha à toa (economiza processador; o GPS manda posição todo segundo).
         val alvo = m.cameraPosition.target
-        val andou = alvo == null || alvo.distanceTo(LatLng(local.latitude, local.longitude)) > 1.5
+        // Andando (4 km/h ou mais): segue a cada 1,5 m. Parado, só se o ponto fugir mais de 20 m
+        // (o tremido do GPS não move o mapa).
+        val dist = if (alvo == null) Double.MAX_VALUE else alvo.distanceTo(LatLng(local.latitude, local.longitude))
+        val andou = dist > (if ((gps.velocidade ?: 0) >= 4) 1.5 else 20.0)
         val virou = rumo != null && kotlin.math.abs(((rumo - m.cameraPosition.bearing.toFloat() + 540f) % 360f) - 180f) > 3f
-        val longe = m.cameraPosition.zoom < 12
-        if (!andou && !virou && !longe) return@LaunchedEffect
+        val zoomMudou = kotlin.math.abs(m.cameraPosition.zoom - zoomAlvo) > 0.2
+        if (!andou && !virou && !zoomMudou) return@LaunchedEffect
         val cam = CameraPosition.Builder()
             .target(LatLng(local.latitude, local.longitude))
-            .zoom(if (m.cameraPosition.zoom < 12) 16.0 else m.cameraPosition.zoom)
+            .zoom(zoomAlvo)
             .bearing(rumo?.toDouble() ?: m.cameraPosition.bearing)
             .build()
         m.animateCamera(CameraUpdateFactory.newCameraPosition(cam), 900)
@@ -386,6 +395,12 @@ private val escondidas = Regex("rail|path|pedestrian|track|ferry|aerialway|cable
  * Funciona por tipo de camada e pela camada de dados (OpenMapTiles), sem depender do nome exato
  * de cada camada do estilo; se o estilo mudar, o pior caso é alguma camada ficar na cor original.
  */
+private const val ZOOM_PERTO = 17.0
+private const val ZOOM_LONGE = 16.0
+
+/** Camadas de nome de rua já reduzidas em cada estilo (o repintar roda de novo ao trocar o tema). */
+private val reduzidas = java.util.WeakHashMap<Style, MutableSet<String>>()
+
 private fun repintar(s: Style, p: Paleta) {
     val terra = p.terra.toArgb()
     val agua = p.agua.toArgb()
@@ -409,12 +424,22 @@ private fun repintar(s: Style, p: Paleta) {
                 is SymbolLayer -> when {
                     l.sourceLayer in setOf("poi", "aerodrome_label", "mountain_peak", "housenumber", "water_name", "waterway") -> l.setProperties(oculto)
                     escondidas.containsMatchIn(l.id) -> l.setProperties(oculto)
-                    else -> l.setProperties(
+                    else -> {
+                        // Nomes de rua 20% menores (não cobrem tanto o traço da rua).
+                        val feitas = reduzidas.getOrPut(s) { mutableSetOf() }
+                        if (l.sourceLayer == "transportation_name" && feitas.add(l.id)) {
+                            val t = l.textSize
+                            val e = t.expression
+                            if (e != null) l.setProperties(PropertyFactory.textSize(org.maplibre.android.style.expressions.Expression.product(org.maplibre.android.style.expressions.Expression.literal(0.8f), e)))
+                            else t.value?.let { l.setProperties(PropertyFactory.textSize(it * 0.8f)) }
+                        }
+                        l.setProperties(
                         PropertyFactory.textColor(p.sub.toArgb()),
                         PropertyFactory.textHaloColor(p.bg.toArgb()),
                         PropertyFactory.textHaloWidth(1.5f),
                         PropertyFactory.iconOpacity(0f),
                     )
+                    }
                 }
                 is FillExtrusionLayer, is HillshadeLayer, is RasterLayer -> l.setProperties(oculto)
                 else -> Unit

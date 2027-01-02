@@ -101,6 +101,7 @@ object Widgets {
         WidgetDef("vel", "Velocidade", Tam(1, 1), Tam(2, 2)) { Velocidade(it) },
         WidgetDef("dest", "Casa e trabalho", Tam(2, 1), Tam(3, 2)) { Destinos(it) },
         WidgetDef("prev", "Previsão", Tam(3, 1), Tam(4, 2)) { Previsao(it) },
+        WidgetDef("trip", "Trip", Tam(2, 1), Tam(4, 2)) { TripWidget(it) },
     )
     private val porTipo = todos.associateBy { it.tipo }
     fun de(tipo: String) = porTipo[tipo]
@@ -114,30 +115,6 @@ object Widgets {
 }
 
 // ------------------------------------------------------------------ peças comuns
-
-/**
- * Botão com o ícone de verdade de um app instalado (o do Spotify, por exemplo), o mesmo da lista
- * de aplicativos. Se o app não estiver instalado, usa o ícone de linha [reserva].
- */
-@Composable
-fun BotaoApp(pacote: String, reserva: String, descricao: String, cor: Color, tamanho: Dp = 76.dp, icon: Dp = 36.dp, onClick: () -> Unit) {
-    val c = androidx.compose.ui.platform.LocalContext.current
-    val dens = androidx.compose.ui.platform.LocalDensity.current
-    val imagem = remember(pacote) {
-        try {
-            val px = with(dens) { icon.roundToPx() } * 2
-            c.packageManager.getApplicationIcon(pacote).toBitmap(px, px).asImageBitmap()
-        } catch (_: Exception) {
-            null
-        }
-    }
-    Box(
-        Modifier.size(tamanho).clip(CircleShape).clickable(onClick = onClick).semantics { contentDescription = descricao },
-        contentAlignment = Alignment.Center,
-    ) {
-        if (imagem != null) Image(imagem, null, Modifier.size(icon)) else Icone(reserva, cor, icon)
-    }
-}
 
 /** Botão redondo de ícone, com área de toque de no mínimo 76 dp. */
 @Composable

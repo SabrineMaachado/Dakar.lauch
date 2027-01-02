@@ -31,8 +31,8 @@ android {
         // instalação, o que permite pedir à central para trocar o launcher padrão
         // (e voltar ao original). Também concede a localização sem pergunta.
         targetSdk = 22
-        versionCode = 19
-        versionName = "0.3.14-etapa3"
+        versionCode = 20
+        versionName = "0.3.15-etapa3"
 
         // O mapa (MapLibre) tem código nativo por tipo de processador. A central é arm64;
         // o x86_64 entra só para testar no emulador (./gradlew -Pemulador ...).

@@ -82,7 +82,8 @@ class Gps(private val ctx: Context) : LocationListener {
             a != null && l.time > a.time -> l.distanceTo(a) / ((l.time - a.time) / 1000.0) * 3.6
             else -> 0.0
         }
-        velocidade = kmh.roundToInt().coerceAtLeast(0)
+        // Abaixo de 4 km/h é o tremido do GPS com o carro parado: mostra 0.
+        velocidade = if (kmh < 4.0) 0 else kmh.roundToInt()
         ultimoSinal = SystemClock.elapsedRealtime()
         anterior = l
         atualizarRumo(l)

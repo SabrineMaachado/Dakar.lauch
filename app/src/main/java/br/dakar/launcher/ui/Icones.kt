@@ -45,6 +45,8 @@ object Icones {
         "locate" to "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 3v3M12 18v3M3 12h3M18 12h3",
         "trip" to "M5 20 9 4M19 20 15 4M12 6v2M12 11v2M12 16v2",
         "fuel" to "M4 20V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v15M3 20h12M6 8h6M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3",
+        // Símbolo do Spotify em traço: círculo com as três ondas.
+        "spotify" to "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M7 9.3c3.4-1 7.1-.7 10.2 1.1M7.6 12.4c2.9-.8 5.9-.5 8.4.9M8.2 15.4c2.3-.6 4.6-.4 6.6.7",
         "mail" to "M3 6h18v12H3zM3 7l9 6 9-6",
         "list" to "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01",
         "gear" to "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1",

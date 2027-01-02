@@ -16,7 +16,7 @@ a música (testada no carro).
 
 ### Instalar
 
-Copie **`dakar-etapa3-v15.apk`** para a raiz do pendrive e abra pelo gerenciador de arquivos
+Copie **`dakar-etapa3-v16.apk`** para a raiz do pendrive e abra pelo gerenciador de arquivos
 da central. Ele instala **por cima** (mesmo app, mesma chave), mantém o layout, as
 permissões e continua como tela inicial. Se o Windows salvar como `.apk.zip`, apague o
 `.zip` do nome. O arquivo é maior que o anterior (cerca de 15 MB) por causa do mapa.
@@ -83,8 +83,19 @@ permissões e continua como tela inicial. Se o Windows salvar como `.apk.zip`, a
   planilha (CSV) com os abastecimentos, que abre no Excel ou no Google Planilhas. Quem envia é
   você, tocando em Enviar. O destinatário vem de `dakar.email` no `local.properties`, que fica
   fora do Git (o repositório é público); sem ele, o campo "Para" fica em branco.
-- **Ícone do Spotify:** o botão de música usa o ícone do próprio app Spotify instalado na
-  central (o mesmo da lista de aplicativos); sem o Spotify, volta a nota musical.
+- **Ícone do Spotify:** o botão de música mostra o símbolo do Spotify em traço branco, no mesmo
+  estilo dos outros botões.
+- **Widget Trip:** no modo de edição, "+ Trip". Toque na letra para escolher o trip mostrado (A,
+  B ou C; cada widget lembra o seu); toque nos km para começar ou pausar. Zerar continua no
+  painel do Trip (segurar 3 s).
+- **Velocidade sem tremido:** abaixo de 4 km/h mostra 0 (o GPS parado oscila entre 0 e 2).
+- **Zoom pela velocidade:** até 30 km/h o mapa fica mais perto (zoom 17) para ver as ruas;
+  acima de 35 km/h volta ao zoom de antes (16). Parado, o mapa só se mexe se o ponto fugir
+  mais de 20 m. Nomes de rua 20% menores.
+- **Música ao ligar:** percebe também quando a central só dormiu (o relógio "pula") ou fechou o
+  Dakar. Tenta, nesta ordem: play direto no Spotify aberto, tecla de play, play entregue ao
+  Spotify e, por último, abre o Spotify, dá o play e volta à tela inicial. Os passos aparecem no
+  Diagnóstico ("Música ao ligar: últimos passos").
 - **Mapa parado, processador livre:** a câmera só se mexe quando o carro anda ou vira; parado,
   o mapa não redesenha.
 - **Cores:** em Ajustes, "Tema e cor de fundo" tem 7 tons (Neutro, Azul, Grafite, Índigo,
