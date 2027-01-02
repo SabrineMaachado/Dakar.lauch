@@ -123,6 +123,15 @@ class Tela(private val ctx: Context) {
         prefs.edit().putBoolean(Prefs.TOCAR_AO_LIGAR, v).commit()
     }
 
+    /** De dia (6h às 18h), ao ligar: brilho no máximo e volume 20. */
+    var diaAoLigar by mutableStateOf(prefs.getBoolean(Prefs.DIA_AO_LIGAR, true))
+        private set
+
+    fun mudarDiaAoLigar(v: Boolean) {
+        diaAoLigar = v
+        prefs.edit().putBoolean(Prefs.DIA_AO_LIGAR, v).commit()
+    }
+
     /** Aumenta quando o modo "ao lado" é ligado nos Ajustes: a tela inicial começa a divisão. */
     var pedidoDividir by mutableIntStateOf(0)
         private set

@@ -115,7 +115,7 @@ object Rede {
         linhas += "Ajustes da central ligados a rede (só leitura)" to ajustesDeRede(ctx)
         linhas += "Propriedades do sistema ligadas a rede (só leitura)" to propriedadesDeRede()
         linhas += "Tela dividida: últimos passos" to br.dakar.launcher.sistema.Dividir.passos()
-        linhas += "Música ao ligar: últimos passos" to br.dakar.launcher.dados.TocarAoLigar.passos()
+        linhas += "Ao ligar a central: últimos passos" to br.dakar.launcher.dados.TocarAoLigar.passos()
         linhas += "Último erro do mapa" to (erroMapa ?: "nenhum")
         linhas += "Último erro do clima" to (erroClima ?: "nenhum")
         return linhas

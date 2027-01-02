@@ -89,8 +89,12 @@ object TocarAoLigar {
 
     private fun pedir(c: Context, motivo: String) {
         anotar("ligou: $motivo")
-        if (!ligado(c)) { anotar("opção Música desligada"); return }
         handler.removeCallbacksAndMessages(null)
+        if (!ligado(c)) {
+            anotar("opção Música desligada")
+            handler.postDelayed({ ajustarDia(c) }, 8_000)
+            return
+        }
         val am = c.getSystemService(AudioManager::class.java)
         val etapas = listOf<Pair<String, () -> Unit>>(
             "play direto no Spotify aberto" to { spotify(c)?.transportControls?.play() ?: anotar("  Spotify não estava aberto") },
@@ -105,8 +109,36 @@ object TocarAoLigar {
             try { etapas[k].second() } catch (e: Exception) { anotar("  erro: ${e.javaClass.simpleName}") }
             if (k < etapas.size - 1) handler.postDelayed({ etapa(k + 1) }, 5_000)
         }
-        // Espera a central terminar de ligar (Bluetooth, áudio) antes de tentar.
-        handler.postDelayed({ etapa(0) }, 8_000)
+        // Espera a central terminar de ligar (Bluetooth, áudio, volume dela) antes de tentar.
+        handler.postDelayed({ ajustarDia(c); etapa(0) }, 8_000)
+    }
+
+    /** De dia (6h às 18h): brilho no máximo e volume 20 (opção dos Ajustes, ligada de início). */
+    private fun ajustarDia(c: Context) {
+        val prefs = c.getSharedPreferences(Prefs.ARQUIVO, Context.MODE_PRIVATE)
+        if (!prefs.getBoolean(Prefs.DIA_AO_LIGAR, true)) return
+        val h = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+        if (h < 6 || h >= 18) { anotar("noite ($h h): brilho e volume ficam como estão"); return }
+        val cr = c.contentResolver
+        try {
+            val antes = android.provider.Settings.System.getInt(cr, android.provider.Settings.System.SCREEN_BRIGHTNESS, -1)
+            android.provider.Settings.System.putInt(cr, android.provider.Settings.System.SCREEN_BRIGHTNESS_MODE, android.provider.Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)
+            android.provider.Settings.System.putInt(cr, android.provider.Settings.System.SCREEN_BRIGHTNESS, 255)
+            anotar("brilho: $antes → ${android.provider.Settings.System.getInt(cr, android.provider.Settings.System.SCREEN_BRIGHTNESS, -1)} (de 255)")
+        } catch (e: Exception) {
+            anotar("brilho: não deixou (${e.javaClass.simpleName})")
+        }
+        try {
+            val am = c.getSystemService(AudioManager::class.java)
+            val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+            // A janela de volume da central vai até 40; se o Android usar outra escala, faz a proporção.
+            val alvo = if (max >= 30) 20.coerceAtMost(max) else Math.round(max * 20 / 40f)
+            val antes = am.getStreamVolume(AudioManager.STREAM_MUSIC)
+            am.setStreamVolume(AudioManager.STREAM_MUSIC, alvo, AudioManager.FLAG_SHOW_UI)
+            anotar("volume: $antes → ${am.getStreamVolume(AudioManager.STREAM_MUSIC)} (máximo $max)")
+        } catch (e: Exception) {
+            anotar("volume: não deixou (${e.javaClass.simpleName})")
+        }
     }
 
     private fun spotify(c: Context): MediaController? = try {

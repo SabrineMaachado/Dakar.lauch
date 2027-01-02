@@ -161,6 +161,10 @@ fun PainelAjustes(tela: Tela, abrir: Abrir) {
                         // Liga e desliga: tocar a última música sozinho ao ligar a central.
                         Pilula("Música", "music", destaque = tela.tocarAoLigar) { tela.mudarTocarAoLigar(!tela.tocarAoLigar) }
                     }
+                    // De dia (6h às 18h): brilho no máximo e volume 20 ao ligar.
+                    Row(Modifier.padding(top = 12.dp)) {
+                        Pilula("De dia: brilho máximo e volume 20", destaque = tela.diaAoLigar) { tela.mudarDiaAoLigar(!tela.diaAoLigar) }
+                    }
                     Rotulo("Widgets")
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Pilula("Editar widgets") { tela.painel = Painel.NENHUM; tela.entrarEdicao() }
