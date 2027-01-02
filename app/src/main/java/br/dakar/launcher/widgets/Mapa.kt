@@ -115,9 +115,14 @@ internal fun Mapa(c: Contexto) {
 
     fun atualizarPontos() {
         val m = mapa ?: return
-        pontoPos = gps.local?.let { m.projection.toScreenLocation(LatLng(it.latitude, it.longitude)).let { pt -> Offset(pt.x, pt.y) } }
+        // Seguindo o carro: a seta fica no centro da câmera e o mapa desliza por baixo (sem pular
+        // para a posição nova do GPS a cada segundo). Solto (mapa arrastado): a seta vai no GPS.
+        val seguindo = seguir && gps.local != null
+        val alvo = if (seguindo) m.cameraPosition.target else gps.local?.let { LatLng(it.latitude, it.longitude) }
+        pontoPos = alvo?.let { m.projection.toScreenLocation(it).let { pt -> Offset(pt.x, pt.y) } }
         pontoDest = destino?.let { m.projection.toScreenLocation(it).let { pt -> Offset(pt.x, pt.y) } }
-        giro = ((gps.rumo ?: 0f) - m.cameraPosition.bearing.toFloat())
+        // Seguindo com rumo, o mapa gira para a frente do carro ficar para cima: a seta aponta para cima.
+        giro = if (seguindo && gps.rumo != null) 0f else ((gps.rumo ?: 0f) - m.cameraPosition.bearing.toFloat())
     }
 
     // Ciclo de vida do mapa junto com o da tela.
@@ -231,7 +236,9 @@ internal fun Mapa(c: Contexto) {
             .zoom(zoomAlvo)
             .bearing(rumo?.toDouble() ?: m.cameraPosition.bearing)
             .build()
-        m.animateCamera(CameraUpdateFactory.newCameraPosition(cam), 900)
+        // Velocidade constante e um pouco mais longa que o intervalo do GPS (1 s): cada trecho emenda
+        // no próximo, sem acelerar e frear a cada segundo.
+        m.easeCamera(CameraUpdateFactory.newCameraPosition(cam), 1100, false)
     }
 
     BoxWithConstraints(Modifier.fillMaxSize().clipToBounds()) {
